@@ -3,51 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Gym 3D App</title>
+  <title>Gym 3D — Тренування та План</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --bg: #000000;
-      --card: #070707;
+      --surface: #070707;
       --text: #ffffff;
-      --hint: #b5b5b5;
+      --muted: #b3b3b3;
       --red: #ff1e1e;
+      --red-soft: rgba(255, 30, 30, 0.14);
       --yellow: #ffd600;
+      --yellow-soft: rgba(255, 214, 0, 0.14);
       --green: #00e676;
     }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 12px;
-      padding-bottom: 48px;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    #onboarding-screen { display: none; min-height: 92vh; flex-direction: column; justify-content: center; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    body {
+      padding: 12px 12px 56px;
+    }
+
+    /* Тост-повідомлення */
+    .toast {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 16px;
+      background: #0b0b0b;
+      border: 1px solid var(--red);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Екрани */
+    #onboarding-screen {
+      display: none;
+      min-height: calc(100vh - 68px);
+      align-items: center;
+      justify-content: center;
+    }
     #onboarding-screen.active { display: flex; }
+    #onboarding-screen .card { width: 100%; }
+
     #main-app { display: none; }
     #main-app.active { display: block; }
 
     /* 4 верхні кнопки */
     .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      padding-bottom: 10px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 12px;
     }
+
     .nav-btn {
-      padding: 9px 4px;
+      padding: 10px 4px;
       border-radius: 10px;
       border: 1px solid var(--red);
       background: var(--bg);
       color: var(--text);
       font-weight: 700;
       font-size: 11px;
+      line-height: 1.2;
       cursor: pointer;
-      text-align: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
     .nav-btn.active {
       background: var(--red);
@@ -58,48 +108,54 @@
     .section.active { display: block; }
 
     .card {
-      background-color: var(--card);
+      background: var(--surface);
       border: 1px solid var(--red);
       border-radius: 14px;
-      padding: 13px;
+      padding: 14px;
       margin-bottom: 12px;
     }
-    h2, h3, h4 { margin: 0 0 8px 0; color: var(--text); }
-    h2 { font-size: 19px; }
+
+    h2, h3, h4 {
+      margin: 0 0 8px 0;
+      color: var(--text);
+      font-weight: 700;
+    }
+    h2 { font-size: 20px; }
     h3 { font-size: 16px; }
     h4 { font-size: 14px; }
 
     label {
       display: block;
       font-size: 12px;
-      color: var(--hint);
-      margin-top: 9px;
+      color: var(--muted);
+      margin-top: 10px;
       margin-bottom: 4px;
     }
 
     select, input, button.btn {
       width: 100%;
-      padding: 10px 11px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--red);
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-size: 14px;
       outline: none;
     }
-    input::placeholder { color: #666666; }
+    input::placeholder { color: #686868; }
 
     button.btn {
-      background-color: var(--red);
+      background: var(--red);
       color: var(--text);
       font-weight: 700;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 12px;
+      transition: opacity 0.15s ease;
     }
-    button.btn:active { opacity: 0.85; }
+    button.btn:active { opacity: 0.82; }
 
     button.btn-sm {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--red);
       border-radius: 8px;
@@ -107,38 +163,47 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    button.btn-sm.solid {
+      background: var(--red);
     }
 
-    /* 3D вікно */
-    .viewer-3d-wrap {
+    .row-2 { display: flex; gap: 8px; }
+    .row-2 > div { flex: 1; }
+    .row-3 { display: flex; gap: 6px; }
+
+    /* 3D переглядач */
+    .viewer-3d {
       position: relative;
       width: 100%;
-      height: 220px;
+      height: 230px;
       border: 1px solid var(--red);
       border-radius: 12px;
       overflow: hidden;
       background: #040404;
-      margin-top: 8px;
+      margin-top: 10px;
       touch-action: none;
     }
-    .viewer-3d-wrap canvas {
+    .viewer-3d canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-    .viewer-badge {
+    .viewer-tag {
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       border: 1px solid var(--red);
       color: var(--text);
       font-size: 10px;
-      padding: 4px 7px;
+      font-weight: 600;
+      padding: 4px 8px;
       border-radius: 6px;
       pointer-events: none;
     }
-    .rotate-toggle {
+    .viewer-btn {
       position: absolute;
       top: 8px;
       right: 8px;
@@ -147,21 +212,22 @@
       color: var(--text);
       font-size: 10px;
       font-weight: 700;
-      padding: 4px 7px;
+      padding: 4px 8px;
       border-radius: 6px;
       cursor: pointer;
     }
 
+    /* Опис вправи */
     .info-box {
       margin-top: 10px;
       border: 1px solid var(--red);
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px;
       background: var(--bg);
     }
-    .yellow-tag {
+    .yellow-pill {
       display: inline-block;
-      background: rgba(255, 214, 0, 0.16);
+      background: var(--yellow-soft);
       border: 1px solid var(--yellow);
       color: var(--yellow);
       font-size: 11px;
@@ -170,13 +236,13 @@
       border-radius: 6px;
       margin-bottom: 6px;
     }
-    .desc-text { font-size: 13px; color: var(--text); margin: 4px 0; line-height: 1.4; }
-    .sub-text { font-size: 12px; color: var(--hint); margin: 4px 0 0 0; line-height: 1.35; }
+    .desc-text { font-size: 13px; color: var(--text); margin: 4px 0; line-height: 1.45; }
+    .sub-text { font-size: 12px; color: var(--muted); margin: 4px 0 0 0; line-height: 1.4; }
 
-    /* Кнопка Досягнення у вкладці Тренування */
-    .ach-top-btn {
+    /* Досягнення */
+    .ach-btn {
       width: 100%;
-      padding: 11px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--red);
       background: var(--bg);
@@ -189,54 +255,55 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    .ach-top-btn.open {
-      background: var(--red);
-    }
+    .ach-btn.open { background: var(--red); }
+
     .ach-panel {
       display: none;
       border: 1px solid var(--red);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--card);
+      border-radius: 14px;
+      padding: 13px;
+      background: var(--surface);
       margin-bottom: 12px;
     }
     .ach-panel.open { display: block; }
 
-    .body-progress-grid {
+    .ach-grid {
       display: grid;
-      grid-template-columns: 120px 1fr;
+      grid-template-columns: 116px 1fr;
       gap: 10px;
       align-items: center;
     }
-    .legend-row {
+
+    .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       font-size: 11px;
       margin-bottom: 8px;
     }
-    .dot-g { color: var(--green); font-weight: 700; }
-    .dot-y { color: var(--yellow); font-weight: 700; }
-    .dot-r { color: var(--red); font-weight: 700; }
+    .lg-green { color: var(--green); font-weight: 700; }
+    .lg-yellow { color: var(--yellow); font-weight: 700; }
+    .lg-red { color: var(--red); font-weight: 700; }
 
-    .muscle-stat-item {
+    .muscle-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       padding: 5px 0;
       border-bottom: 1px solid rgba(255, 30, 30, 0.25);
     }
-    .muscle-stat-item:last-child { border-bottom: none; }
+    .muscle-row:last-child { border-bottom: none; }
 
-    /* Картка сьогоднішнього тренування */
-    .today-ex-header {
+    /* Сьогоднішнє тренування */
+    .today-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
-    .sets-pill {
+    .sets-chip {
       border: 1px solid var(--red);
       border-radius: 8px;
       padding: 4px 8px;
@@ -245,31 +312,33 @@
       white-space: nowrap;
     }
 
-    .log-item {
+    .log-row {
       border-bottom: 1px solid rgba(255, 30, 30, 0.3);
-      padding: 8px 0;
+      padding: 9px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
+      gap: 8px;
     }
-    .log-item:last-child { border-bottom: none; }
+    .log-row:last-child { border-bottom: none; }
+
     .del-btn {
       background: var(--bg);
       color: var(--red);
       border: 1px solid var(--red);
-      border-radius: 6px;
-      padding: 4px 8px;
+      border-radius: 7px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Вкладка ПЛАН */
-    .mode-switch { display: flex; gap: 8px; margin-bottom: 10px; }
+    /* План */
+    .mode-bar { display: flex; gap: 8px; margin-bottom: 10px; }
     .mode-btn {
       flex: 1;
-      padding: 9px 6px;
+      padding: 9px 8px;
       border-radius: 8px;
       border: 1px solid var(--red);
       background: var(--bg);
@@ -283,56 +352,58 @@
     .plan-box {
       border: 1px solid var(--red);
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px;
       margin-top: 10px;
       background: var(--bg);
     }
-    .plan-row {
+    .plan-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 0;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(255, 30, 30, 0.25);
       font-size: 13px;
-      gap: 6px;
+      gap: 8px;
     }
-    .plan-row:last-child { border-bottom: none; }
+    .plan-item:last-child { border-bottom: none; }
 
-    /* Особистий кабінет */
-    .stat-grid {
+    /* Кабінет */
+    .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 10px;
     }
-    .stat-box {
+    .stat-card {
       border: 1px solid var(--red);
       border-radius: 10px;
-      padding: 9px;
+      padding: 10px;
       text-align: center;
       background: var(--bg);
     }
-    .stat-val { font-size: 16px; font-weight: 700; color: var(--text); }
-    .stat-lbl { font-size: 11px; color: var(--hint); margin-top: 2px; }
+    .stat-num { font-size: 16px; font-weight: 700; color: var(--text); }
+    .stat-cap { font-size: 11px; color: var(--muted); margin-top: 2px; }
   </style>
 </head>
 <body>
 
-  <!-- 1. ОДНОРАЗОВЕ ОПИТУВАННЯ ПРИ ПЕРШОМУ ВХОДІ -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ОДНОРАЗОВЕ ОПИТУВАННЯ ПРИ ПЕРШОМУ ВХОДІ -->
   <div id="onboarding-screen">
     <div class="card">
-      <h2>👋 Перший вхід</h2>
-      <p class="sub-text">Заповни дані один раз — вони збережуться у твоєму особистому кабінеті.</p>
+      <h2>👋 Вітаємо</h2>
+      <p class="sub-text">Заповни анкету один раз — дані залишаться в особистому кабінеті, і ти зможеш змінювати їх у будь-який момент.</p>
 
       <label>Ім'я</label>
       <input type="text" id="ob-name" placeholder="Введи ім'я">
 
-      <div style="display:flex; gap:8px;">
-        <div style="flex:1;">
+      <div class="row-2">
+        <div>
           <label>Скільки років</label>
-          <input type="number" id="ob-age" placeholder="19" inputmode="numeric">
+          <input type="number" id="ob-age" placeholder="19" min="10" max="110" inputmode="numeric">
         </div>
-        <div style="flex:1;">
+        <div>
           <label>Стать</label>
           <select id="ob-gender">
             <option value="Чоловік">Чоловік</option>
@@ -341,14 +412,14 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:8px;">
-        <div style="flex:1;">
+      <div class="row-2">
+        <div>
           <label>Ріст (см)</label>
-          <input type="number" id="ob-height" placeholder="178" inputmode="numeric">
+          <input type="number" id="ob-height" placeholder="178" min="100" max="240" inputmode="numeric">
         </div>
-        <div style="flex:1;">
+        <div>
           <label>Вага (кг)</label>
-          <input type="number" id="ob-weight" placeholder="72" inputmode="decimal">
+          <input type="number" id="ob-weight" placeholder="72" min="30" max="300" step="0.1" inputmode="decimal">
         </div>
       </div>
 
@@ -371,135 +442,118 @@
     </div>
   </div>
 
-  <!-- 2. ОСНОВНИЙ ДОДАТОК -->
+  <!-- ОСНОВНИЙ ДОДАТОК -->
   <div id="main-app">
-    <!-- 4 ВЕРХНІ КНОПКИ -->
-    <div class="top-nav">
-      <button class="nav-btn" onclick="switchTopTab('exercises', this)">Вправи</button>
-      <button class="nav-btn active" onclick="switchTopTab('workout', this)">Тренування</button>
-      <button class="nav-btn" onclick="switchTopTab('plan', this)">План</button>
-      <button class="nav-btn" onclick="switchTopTab('cabinet', this)">Особистий кабінет</button>
-    </div>
+    <nav class="top-nav">
+      <button class="nav-btn" data-tab="exercises" onclick="switchTopTab('exercises', this)">Вправи</button>
+      <button class="nav-btn active" data-tab="workout" onclick="switchTopTab('workout', this)">Тренування</button>
+      <button class="nav-btn" data-tab="plan" onclick="switchTopTab('plan', this)">План</button>
+      <button class="nav-btn" data-tab="cabinet" onclick="switchTopTab('cabinet', this)">Особистий кабінет</button>
+    </nav>
 
-    <!-- ВКЛАДКА 1: ВПРАВИ (3D з усіх боків + жовта зона + опис) -->
-    <div id="tab-exercises" class="section">
+    <!-- 1. ВКЛАДКА «ВПРАВИ» -->
+    <section id="tab-exercises" class="section">
       <div class="card">
-        <h3>Довідник вправ у 3D</h3>
+        <h3>3D-довідник вправ</h3>
         <select id="ex-catalog-select" onchange="onCatalogExerciseChange()"></select>
 
-        <div class="viewer-3d-wrap" id="viewer-catalog-3d">
+        <div class="viewer-3d" id="wrap-catalog-3d">
           <canvas id="canvas-catalog-3d"></canvas>
-          <div class="viewer-badge">Крути 360° • Жовте = м'язи в роботі</div>
-          <button class="rotate-toggle" id="rot-btn-catalog" onclick="toggleAutoRotate()">Авто: ON</button>
+          <div class="viewer-tag">Крути 360° • Жовте = м'язи в роботі</div>
+          <button class="viewer-btn" id="rot-catalog" onclick="toggleAutoRotate()">Авто: ON</button>
         </div>
 
-        <div class="info-box" id="catalog-exercise-info"></div>
-        <button class="btn" onclick="takeExerciseToWorkout()">Обрати для тренування →</button>
+        <div class="info-box" id="catalog-info"></div>
+        <button class="btn" onclick="sendCatalogExerciseToWorkout()">Тренувати цю вправу →</button>
       </div>
-    </div>
+    </section>
 
-    <!-- ВКЛАДКА 2: ТРЕНУВАННЯ (Досягнення з силуетом м'язів + сьогоднішнє тренування) -->
-    <div id="tab-workout" class="section active">
-      <!-- Кнопка Досягнення зверху -->
-      <button class="ach-top-btn" id="ach-toggle-btn" onclick="toggleAchievements()">
-        <span>🏆 Досягнення та прогрес ваги</span>
-        <span id="ach-arrow">▼</span>
+    <!-- 2. ВКЛАДКА «ТРЕНУВАННЯ» -->
+    <section id="tab-workout" class="section active">
+      <button class="ach-btn" id="ach-btn" onclick="toggleAchievements()">
+        <span>🏆 Досягнення (прогрес ваги)</span>
+        <span id="ach-chevron">▼</span>
       </button>
 
-      <!-- Панель Досягнень: силует людини з м'язами (зелений / жовтий / червоний) -->
       <div class="ach-panel" id="ach-panel">
-        <h4>Прогрес по групах м'язів (вага)</h4>
-        <div class="legend-row">
-          <span class="dot-g">● Зелений — прогрес</span>
-          <span class="dot-y">● Жовтий — без змін</span>
-          <span class="dot-r">● Червоний — спад</span>
+        <h4>Силует м'язів та динаміка ваги</h4>
+        <div class="legend">
+          <span class="lg-green">● Зелений — прогрес</span>
+          <span class="lg-yellow">● Жовтий — без змін</span>
+          <span class="lg-red">● Червоний — спад</span>
         </div>
 
-        <div class="body-progress-grid">
-          <!-- Силует людини з м'язами -->
-          <svg id="muscle-silhouette" width="115" height="215" viewBox="0 0 120 220" style="background:#000; border:1px solid var(--red); border-radius:10px; padding:6px;">
-            <!-- Голова -->
-            <circle cx="60" cy="22" r="13" fill="#2b2b2b" stroke="#ffffff" stroke-width="1.5"/>
-            <!-- Плечі -->
-            <ellipse id="m-shoulders-l" cx="34" cy="52" rx="10" ry="8" fill="#ffd600"/>
-            <ellipse id="m-shoulders-r" cx="86" cy="52" rx="10" ry="8" fill="#ffd600"/>
-            <!-- Груди -->
-            <rect id="m-chest-l" x="43" y="47" width="16" height="24" rx="5" fill="#ffd600"/>
-            <rect id="m-chest-r" x="61" y="47" width="16" height="24" rx="5" fill="#ffd600"/>
-            <!-- Спина (маркер збоку/центру) -->
-            <rect id="m-back" x="53" y="50" width="14" height="24" rx="3" fill="#ffd600" opacity="0.45"/>
-            <!-- Прес / Кор -->
-            <rect id="m-core" x="48" y="74" width="24" height="34" rx="5" fill="#ffd600"/>
-            <!-- Руки (біцепс / передпліччя) -->
-            <rect id="m-arms-l" x="21" y="62" width="10" height="44" rx="5" fill="#ffd600"/>
-            <rect id="m-arms-r" x="89" y="62" width="10" height="44" rx="5" fill="#ffd600"/>
-            <!-- Ноги (квадрицепс / гомілка) -->
-            <rect id="m-legs-l" x="42" y="112" width="15" height="50" rx="6" fill="#ffd600"/>
-            <rect id="m-legs-r" x="63" y="112" width="15" height="50" rx="6" fill="#ffd600"/>
-            <rect x="44" y="165" width="11" height="42" rx="5" fill="#2b2b2b" stroke="#888" stroke-width="1"/>
-            <rect x="65" y="165" width="11" height="42" rx="5" fill="#2b2b2b" stroke="#888" stroke-width="1"/>
+        <div class="ach-grid">
+          <svg width="112" height="212" viewBox="0 0 120 220" style="background:#000; border:1px solid var(--red); border-radius:10px; padding:6px;">
+            <circle cx="60" cy="22" r="12" fill="#222" stroke="#fff" stroke-width="1.5"/>
+            <ellipse id="sil-shoulders-l" cx="35" cy="51" rx="9" ry="7" fill="#ffd600"/>
+            <ellipse id="sil-shoulders-r" cx="85" cy="51" rx="9" ry="7" fill="#ffd600"/>
+            <rect id="sil-chest-l" x="44" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
+            <rect id="sil-chest-r" x="61" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
+            <rect id="sil-back" x="53" y="49" width="14" height="23" rx="3" fill="#ffd600" opacity="0.45"/>
+            <rect id="sil-core" x="48" y="73" width="24" height="34" rx="5" fill="#ffd600"/>
+            <rect id="sil-arms-l" x="22" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
+            <rect id="sil-arms-r" x="88" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
+            <rect id="sil-legs-l" x="42" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
+            <rect id="sil-legs-r" x="63" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
+            <rect x="44" y="164" width="11" height="42" rx="5" fill="#222" stroke="#777" stroke-width="1"/>
+            <rect x="65" y="164" width="11" height="42" rx="5" fill="#222" stroke="#777" stroke-width="1"/>
           </svg>
 
-          <!-- Список прогресу по вазі -->
           <div id="muscle-progress-list"></div>
         </div>
       </div>
 
-      <!-- Сьогоднішнє тренування: що маємо тренувати, підходи, вага, 3D-анімація, назва -->
       <div class="card">
-        <div class="today-ex-header">
-          <span style="font-size:12px; color:var(--yellow); font-weight:700;">СЬОГОДНІ ТРЕНУЄМО:</span>
-          <span class="sets-pill" id="today-sets-badge">Підходів: 0</span>
+        <div class="today-head">
+          <span style="font-size:12px; font-weight:700; color:var(--yellow);">СЬОГОДНІ ТРЕНУЄМО</span>
+          <span class="sets-chip" id="today-sets-chip">Підходів: 0</span>
         </div>
 
-        <select id="workout-day-select" onchange="loadDayExercises()" style="margin-bottom:8px;">
+        <select id="workout-day-select" onchange="loadWorkoutDay()">
           <option value="День 1">План: День 1</option>
           <option value="День 2">План: День 2</option>
           <option value="День 3">План: День 3</option>
           <option value="День 4">План: День 4</option>
         </select>
 
-        <label>Вправа на сьогодні</label>
+        <label>Назва вправи</label>
         <select id="workout-ex-select" onchange="onWorkoutExerciseChange()"></select>
 
-        <!-- Назва вправи та підходи -->
         <div class="info-box" id="workout-ex-meta"></div>
 
-        <!-- 3D-анімація вправи на тренажері -->
-        <div class="viewer-3d-wrap" id="viewer-workout-3d">
+        <div class="viewer-3d" id="wrap-workout-3d">
           <canvas id="canvas-workout-3d"></canvas>
-          <div class="viewer-badge">3D тренажер • Крути 360°</div>
-          <button class="rotate-toggle" id="rot-btn-workout" onclick="toggleAutoRotate()">Авто: ON</button>
+          <div class="viewer-tag">3D тренажер • Крути 360°</div>
+          <button class="viewer-btn" id="rot-workout" onclick="toggleAutoRotate()">Авто: ON</button>
         </div>
 
-        <!-- Ввід ваги, повторень та підходів -->
-        <div style="display:flex; gap:6px; margin-top:10px;">
-          <input type="number" id="w-sets" placeholder="Підходи" value="1" min="1" inputmode="numeric" style="flex:0.8;">
-          <input type="number" id="w-weight" placeholder="Вага (кг)" inputmode="decimal" style="flex:1.1;">
-          <input type="number" id="w-reps" placeholder="Повт." inputmode="numeric" style="flex:1;">
+        <div class="row-3" style="margin-top:10px;">
+          <input type="number" id="w-sets" placeholder="Підходи" value="1" min="1" max="20" inputmode="numeric" style="flex:0.8;">
+          <input type="number" id="w-weight" placeholder="Вага (кг)" min="0" step="0.5" inputmode="decimal" style="flex:1.1;">
+          <input type="number" id="w-reps" placeholder="Повт." min="1" inputmode="numeric" style="flex:1;">
         </div>
-        <button class="btn" onclick="recordWorkoutResult()">+ Записати результат</button>
+        <button class="btn" onclick="saveWorkoutLog()">+ Записати підхід</button>
       </div>
 
-      <!-- Історія сьогоднішніх підходів -->
       <div class="card">
-        <h3>Записані результати</h3>
+        <h3>Історія підходів</h3>
         <div id="workout-logs"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ВКЛАДКА 3: ПЛАН (Скласти план + Допомога з планом) -->
-    <div id="tab-plan" class="section">
+    <!-- 3. ВКЛАДКА «ПЛАН» -->
+    <section id="tab-plan" class="section">
       <div class="card">
         <h3>📋 План тренувань</h3>
-        <div class="mode-switch">
-          <button class="mode-btn active" id="p-mode-custom" onclick="switchPlanMode('custom')">Скласти план</button>
-          <button class="mode-btn" id="p-mode-help" onclick="switchPlanMode('help')">Допомога з планом</button>
+        <div class="mode-bar">
+          <button class="mode-btn active" id="mode-custom" onclick="setPlanMode('custom')">Скласти план</button>
+          <button class="mode-btn" id="mode-help" onclick="setPlanMode('help')">Допомога з планом</button>
         </div>
 
-        <div id="p-panel-custom">
+        <div id="panel-custom">
           <label>День тренування</label>
-          <select id="plan-day-select" onchange="renderPlanList()">
+          <select id="plan-day" onchange="renderPlanList()">
             <option value="День 1">День 1</option>
             <option value="День 2">День 2</option>
             <option value="День 3">День 3</option>
@@ -507,53 +561,55 @@
           </select>
 
           <label>Вправа</label>
-          <select id="plan-ex-select"></select>
+          <select id="plan-ex"></select>
 
-          <div style="display:flex; gap:8px;">
-            <div style="flex:1;">
+          <div class="row-2">
+            <div>
               <label>Підходи</label>
-              <input type="number" id="plan-sets" value="3" min="1" inputmode="numeric">
+              <input type="number" id="plan-sets" value="3" min="1" max="15" inputmode="numeric">
             </div>
-            <div style="flex:1;">
+            <div>
               <label>Повторення</label>
               <input type="text" id="plan-reps" value="12" placeholder="10-12">
             </div>
           </div>
 
-          <button class="btn" onclick="addPlanItem()">+ Додати до плану</button>
-          <div class="plan-box" id="plan-items-box"></div>
+          <button class="btn" onclick="addPlanExercise()">+ Додати вправу до плану</button>
+          <div class="plan-box" id="plan-list"></div>
         </div>
 
-        <div id="p-panel-help" style="display:none;">
-          <p class="sub-text" id="help-profile-info"></p>
-          <label>Кількість тренувань на тиждень</label>
-          <select id="help-days-select">
+        <div id="panel-help" style="display:none;">
+          <p class="sub-text" id="help-summary"></p>
+
+          <label>Скільки днів на тиждень плануєте займатися</label>
+          <select id="help-days">
             <option value="2">2 рази на тиждень</option>
             <option value="3" selected>3 рази на тиждень</option>
             <option value="4">4 рази на тиждень</option>
             <option value="5">5 разів на тиждень</option>
           </select>
-          <button class="btn" onclick="askPlanHelp()">Допомога з планом тренування</button>
-          <div id="help-result-box"></div>
+
+          <button class="btn" onclick="generateHelpPlan()">Допомога з планом тренування</button>
+          <div id="help-output"></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ВКЛАДКА 4: ОСОБИСТИЙ КАБІНЕТ -->
-    <div id="tab-cabinet" class="section">
+    <!-- 4. ВКЛАДКА «ОСОБИСТИЙ КАБІНЕТ» -->
+    <section id="tab-cabinet" class="section">
       <div class="card">
-        <h3 id="cab-title">👤 Особистий кабінет</h3>
-        <div class="stat-grid" id="cab-stats"></div>
+        <h3 id="cab-heading">👤 Особистий кабінет</h3>
+        <div class="stats-grid" id="cab-stats"></div>
 
         <label>Ім'я</label>
         <input type="text" id="cab-name">
 
-        <div style="display:flex; gap:8px;">
-          <div style="flex:1;">
+        <div class="row-2">
+          <div>
             <label>Скільки років</label>
-            <input type="number" id="cab-age" inputmode="numeric">
+            <input type="number" id="cab-age" min="10" max="110" inputmode="numeric">
           </div>
-          <div style="flex:1;">
+          <div>
             <label>Стать</label>
             <select id="cab-gender">
               <option value="Чоловік">Чоловік</option>
@@ -562,14 +618,14 @@
           </div>
         </div>
 
-        <div style="display:flex; gap:8px;">
-          <div style="flex:1;">
+        <div class="row-2">
+          <div>
             <label>Ріст (см)</label>
-            <input type="number" id="cab-height" inputmode="numeric">
+            <input type="number" id="cab-height" min="100" max="240" inputmode="numeric">
           </div>
-          <div style="flex:1;">
+          <div>
             <label>Вага (кг)</label>
-            <input type="number" id="cab-weight" inputmode="decimal">
+            <input type="number" id="cab-weight" min="30" max="300" step="0.1" inputmode="decimal">
           </div>
         </div>
 
@@ -588,19 +644,21 @@
           <option value="5">5 разів на тиждень</option>
         </select>
 
-        <button class="btn" onclick="saveCabinetData()">Зберегти зміни</button>
+        <button class="btn" onclick="saveCabinetChanges()">Зберегти зміни</button>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#000000');
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#000000');
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#000000');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#000000');
+    }
 
     // ВСТАВ СЮДИ СВІЙ GEMINI API KEY:
-    const API_KEY = 'ВСТАВ_СВІЙ_GEMINI_API_KEY';
+    const GEMINI_API_KEY = 'ВСТАВ_СВІЙ_GEMINI_API_KEY';
 
     const EXERCISES = {
       bench: {
@@ -608,7 +666,7 @@
         muscleGroup: "chest",
         muscleLabel: "Грудні м'язи",
         trains: "Качає: великі грудні м'язи, передні дельти, трицепси.",
-        purpose: "Для чого: розвиває силу та об'єм грудей і жимову потужність верхньої частини тіла.",
+        purpose: "Для чого: розвиває силу та об'єм грудей і жимову потужність.",
         equipment: "bench",
         motion: "bench_press"
       },
@@ -617,7 +675,7 @@
         muscleGroup: "legs",
         muscleLabel: "Ноги та сідниці",
         trains: "Качає: квадрицепси, сідничні м'язи, м'язи кору.",
-        purpose: "Для чого: зміцнює ноги, покращує стабільність корпусу та загальну силу.",
+        purpose: "Для чого: формує силу ніг, стабільність корпусу та загальну витривалість.",
         equipment: "rack",
         motion: "squat"
       },
@@ -626,7 +684,7 @@
         muscleGroup: "back",
         muscleLabel: "Найширші м'язи спини",
         trains: "Качає: найширші м'язи спини, ромбоподібні м'язи, біцепс.",
-        purpose: "Для чого: формує ширину спини, підтримує правильну поставу.",
+        purpose: "Для чого: розширює спину та допомагає тримати правильну поставу.",
         equipment: "lat_machine",
         motion: "lat_pull"
       },
@@ -634,8 +692,8 @@
         name: "Жим на плечі в тренажері",
         muscleGroup: "shoulders",
         muscleLabel: "Плечі (дельти)",
-        trains: "Качає: дельтоподібні м'язи плечей, трицепс.",
-        purpose: "Для чого: робить плечі сильнішими та об'ємнішими.",
+        trains: "Качає: дельтоподібні м'язи плечей та трицепс.",
+        purpose: "Для чого: зміцнює плечовий пояс та додає об'єму плечам.",
         equipment: "seat",
         motion: "shoulder_press"
       },
@@ -644,7 +702,7 @@
         muscleGroup: "arms",
         muscleLabel: "Біцепс та руки",
         trains: "Качає: біцепс плеча та м'язи передпліччя.",
-        purpose: "Для чого: опрацьовує передню частину рук та підсилює хват.",
+        purpose: "Для чого: прицільно опрацьовує передню частину рук і хват.",
         equipment: "seat",
         motion: "bicep_curl"
       },
@@ -652,59 +710,105 @@
         name: "Планка на опорі",
         muscleGroup: "core",
         muscleLabel: "Прес та кор",
-        trains: "Качає: прямий та поперечний м'язи живота, стабілізатори кору.",
-        purpose: "Для чого: зміцнює корпус та захищає поперек під час навантажень.",
+        trains: "Качає: прямий та поперечний м'язи живота, м'язи кору.",
+        purpose: "Для чого: стабілізує корпус і захищає поперек у базових вправах.",
         equipment: "mat",
         motion: "plank"
       }
     };
 
-    let profile = JSON.parse(localStorage.getItem('gym_cab_v5') || 'null');
-    let logs = JSON.parse(localStorage.getItem('gym_logs_v5') || '[]');
-    let plan = JSON.parse(localStorage.getItem('gym_plan_v5') || '{"День 1":[{"id":"bench","sets":3,"reps":"10-12"},{"id":"lat","sets":3,"reps":"12"}],"День 2":[{"id":"squat","sets":3,"reps":"10-12"},{"id":"press","sets":3,"reps":"12"}],"День 3":[{"id":"curl","sets":3,"reps":"12"},{"id":"plank","sets":3,"reps":"45 сек"}],"День 4":[]}');
+    const STORAGE_KEYS = {
+      profile: 'gym_app_profile_v6',
+      logs: 'gym_app_logs_v6',
+      plan: 'gym_app_plan_v6'
+    };
+
+    let profile = safeLoadJSON(STORAGE_KEYS.profile, null);
+    let logs = safeLoadJSON(STORAGE_KEYS.logs, []);
+    let plan = safeLoadJSON(STORAGE_KEYS.plan, {
+      "День 1": [
+        { uid: 101, id: "bench", sets: 3, reps: "10-12" },
+        { uid: 102, id: "lat", sets: 3, reps: "12" }
+      ],
+      "День 2": [
+        { uid: 103, id: "squat", sets: 3, reps: "10-12" },
+        { uid: 104, id: "press", sets: 3, reps: "12" }
+      ],
+      "День 3": [
+        { uid: 105, id: "curl", sets: 3, reps: "12" },
+        { uid: 106, id: "plank", sets: 3, reps: "45 сек" }
+      ],
+      "День 4": []
+    });
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
     // === ПЕРШИЙ ВХІД ТА ОСОБИСТИЙ КАБІНЕТ ===
-    function initAppFlow() {
+    function bootstrap() {
       if (!profile) {
-        if (tg.initDataUnsafe?.user?.first_name) {
-          document.getElementById('ob-name').value = tg.initDataUnsafe.user.first_name;
-        }
+        const tgName = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+        if (tgName) document.getElementById('ob-name').value = tgName;
         document.getElementById('onboarding-screen').classList.add('active');
         document.getElementById('main-app').classList.remove('active');
       } else {
         document.getElementById('onboarding-screen').classList.remove('active');
         document.getElementById('main-app').classList.add('active');
-        syncCabinetUI();
-        initAllSelects();
-        setup3DViewer();
+        syncCabinet();
+        initSelects();
         renderWorkoutLogs();
         renderAchievements();
+        init3DViewers();
       }
     }
 
     function completeOnboarding() {
       const name = document.getElementById('ob-name').value.trim();
-      const age = document.getElementById('ob-age').value;
+      const age = Number(document.getElementById('ob-age').value);
       const gender = document.getElementById('ob-gender').value;
-      const height = document.getElementById('ob-height').value;
-      const weight = document.getElementById('ob-weight').value;
+      const height = Number(document.getElementById('ob-height').value);
+      const weight = Number(document.getElementById('ob-weight').value);
       const goal = document.getElementById('ob-goal').value;
       const freq = document.getElementById('ob-freq').value;
 
       if (!name || !age || !height || !weight) {
-        tg.showAlert('Заповни всі поля опитування!');
+        showToast('Заповни всі поля опитування');
         return;
       }
 
       profile = { name, age, gender, height, weight, goal, freq };
-      localStorage.setItem('gym_cab_v5', JSON.stringify(profile));
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      initAppFlow();
+      safeSaveJSON(STORAGE_KEYS.profile, profile);
+      showToast('Профіль збережено');
+      bootstrap();
     }
 
-    function syncCabinetUI() {
+    function syncCabinet() {
       if (!profile) return;
-      document.getElementById('cab-title').innerText = `👤 ${profile.name}`;
+      document.getElementById('cab-heading').textContent = `👤 ${profile.name}`;
       document.getElementById('cab-name').value = profile.name;
       document.getElementById('cab-age').value = profile.age;
       document.getElementById('cab-gender').value = profile.gender;
@@ -713,111 +817,108 @@
       document.getElementById('cab-goal').value = profile.goal;
       document.getElementById('cab-freq').value = profile.freq || '3';
 
-      if (document.getElementById('help-days-select')) {
-        document.getElementById('help-days-select').value = profile.freq || '3';
-      }
+      const helpDaysEl = document.getElementById('help-days');
+      if (helpDaysEl) helpDaysEl.value = profile.freq || '3';
 
-      const hM = profile.height / 100;
-      const bmi = (profile.weight / (hM * hM)).toFixed(1);
+      const meters = profile.height / 100;
+      const bmi = meters > 0 ? (profile.weight / (meters * meters)).toFixed(1) : '—';
 
       document.getElementById('cab-stats').innerHTML = `
-        <div class="stat-box"><div class="stat-val">${profile.weight} кг</div><div class="stat-lbl">Вага (${profile.gender})</div></div>
-        <div class="stat-box"><div class="stat-val">${bmi}</div><div class="stat-lbl">ІМТ • ${profile.age} р.</div></div>
-        <div class="stat-box"><div class="stat-val">${profile.height} см</div><div class="stat-lbl">Ріст</div></div>
-        <div class="stat-box"><div class="stat-val" style="font-size:13px;">${profile.goal}</div><div class="stat-lbl">${profile.freq || 3}x / тиждень</div></div>
+        <div class="stat-card"><div class="stat-num">${profile.weight} кг</div><div class="stat-cap">Вага • ${profile.gender}</div></div>
+        <div class="stat-card"><div class="stat-num">${bmi}</div><div class="stat-cap">ІМТ • ${profile.age} р.</div></div>
+        <div class="stat-card"><div class="stat-num">${profile.height} см</div><div class="stat-cap">Ріст</div></div>
+        <div class="stat-card"><div class="stat-num" style="font-size:13px;">${profile.goal}</div><div class="stat-cap">${profile.freq || 3}x / тиждень</div></div>
       `;
 
-      document.getElementById('help-profile-info').innerText =
-        `Профіль: ${profile.gender}, ${profile.age} р., ${profile.height} см, ${profile.weight} кг • Ціль: ${profile.goal} • ${profile.freq || 3}x/тиждень.`;
+      document.getElementById('help-summary').textContent =
+        `Дані з кабінету: ${profile.gender}, ${profile.age} р., ${profile.height} см, ${profile.weight} кг • Ціль: ${profile.goal} • ${profile.freq || 3}x/тиждень.`;
     }
 
-    function saveCabinetData() {
+    function saveCabinetChanges() {
       const name = document.getElementById('cab-name').value.trim();
-      const age = document.getElementById('cab-age').value;
+      const age = Number(document.getElementById('cab-age').value);
       const gender = document.getElementById('cab-gender').value;
-      const height = document.getElementById('cab-height').value;
-      const weight = document.getElementById('cab-weight').value;
+      const height = Number(document.getElementById('cab-height').value);
+      const weight = Number(document.getElementById('cab-weight').value);
       const goal = document.getElementById('cab-goal').value;
       const freq = document.getElementById('cab-freq').value;
 
       if (!name || !age || !height || !weight) {
-        tg.showAlert('Заповни всі поля!');
+        showToast('Перевір заповненість полів');
         return;
       }
 
       profile = { name, age, gender, height, weight, goal, freq };
-      localStorage.setItem('gym_cab_v5', JSON.stringify(profile));
-      syncCabinetUI();
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      tg.showAlert('Зміни збережено!');
+      safeSaveJSON(STORAGE_KEYS.profile, profile);
+      syncCabinet();
+      showToast('Зміни збережено');
     }
 
-    // === 4 ВЕРХНІ ВКЛАДКИ ===
-    let activeTab = 'workout';
+    // === 4 ВКЛАДКИ ===
+    let currentTab = 'workout';
 
-    function switchTopTab(tabName, btn) {
-      activeTab = tabName;
+    function switchTopTab(tab, btn) {
+      currentTab = tab;
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
       if (btn) btn.classList.add('active');
 
-      if (tabName === 'exercises') {
-        attach3DToTarget('viewer-catalog-3d', 'canvas-catalog-3d');
+      if (tab === 'exercises') {
         onCatalogExerciseChange();
-      } else if (tabName === 'workout') {
-        attach3DToTarget('viewer-workout-3d', 'canvas-workout-3d');
+        resizeViewer('catalog');
+      } else if (tab === 'workout') {
         onWorkoutExerciseChange();
         renderAchievements();
-      } else if (tabName === 'plan') {
+        resizeViewer('workout');
+      } else if (tab === 'plan') {
         renderPlanList();
       }
     }
 
-    // === СЕЛЕКТИ ТА ВПРАВИ ===
-    function initAllSelects() {
-      const opts = Object.keys(EXERCISES).map(id =>
-        `<option value="${id}">${EXERCISES[id].name}</option>`
-      ).join('');
-      document.getElementById('ex-catalog-select').innerHTML = opts;
-      document.getElementById('plan-ex-select').innerHTML = opts;
-      loadDayExercises();
+    // === СЕЛЕКТИ ТА ОПИС ===
+    function initSelects() {
+      const html = Object.keys(EXERCISES)
+        .map(id => `<option value="${id}">${EXERCISES[id].name}</option>`)
+        .join('');
+      document.getElementById('ex-catalog-select').innerHTML = html;
+      document.getElementById('plan-ex').innerHTML = html;
+      loadWorkoutDay();
       onCatalogExerciseChange();
     }
 
     function onCatalogExerciseChange() {
       const id = document.getElementById('ex-catalog-select').value;
       const ex = EXERCISES[id];
-      document.getElementById('catalog-exercise-info').innerHTML = `
-        <div class="yellow-tag">🟡 Підсвічено жовтим: ${ex.muscleLabel}</div>
+      document.getElementById('catalog-info').innerHTML = `
+        <div class="yellow-pill">🟡 Жовтим підсвічено: ${ex.muscleLabel}</div>
         <p class="desc-text"><b>${ex.trains}</b></p>
         <p class="sub-text">${ex.purpose}</p>
       `;
-      if (activeTab === 'exercises') {
-        build3DModelForExercise(id);
-      }
+      setViewerExercise('catalog', id);
     }
 
-    function takeExerciseToWorkout() {
+    function sendCatalogExerciseToWorkout() {
       const id = document.getElementById('ex-catalog-select').value;
-      switchTopTab('workout', document.querySelectorAll('.nav-btn')[1]);
+      const navButtons = document.querySelectorAll('.nav-btn');
+      switchTopTab('workout', navButtons[1]);
+
       const sel = document.getElementById('workout-ex-select');
-      if ([...sel.options].some(o => o.value === id)) {
-        sel.value = id;
-      } else {
-        sel.innerHTML = `<option value="${id}">${EXERCISES[id].name}</option>` + sel.innerHTML;
-        sel.value = id;
+      const exists = [...sel.options].some(opt => opt.value === id);
+      if (!exists) {
+        sel.insertAdjacentHTML('afterbegin', `<option value="${id}" data-sets="3" data-reps="10-12">${EXERCISES[id].name} (3×10-12)</option>`);
       }
+      sel.value = id;
       onWorkoutExerciseChange();
     }
 
-    function loadDayExercises() {
+    function loadWorkoutDay() {
       const day = document.getElementById('workout-day-select').value;
-      const dayList = plan[day] || [];
+      const list = plan[day] || [];
       const sel = document.getElementById('workout-ex-select');
 
-      if (dayList.length > 0) {
-        sel.innerHTML = dayList.map(item => {
+      if (list.length > 0) {
+        sel.innerHTML = list.map(item => {
           const ex = EXERCISES[item.id] || { name: item.id };
           return `<option value="${item.id}" data-sets="${item.sets}" data-reps="${item.reps}">${ex.name} (${item.sets}×${item.reps})</option>`;
         }).join('');
@@ -834,33 +935,33 @@
       const id = sel.value;
       const ex = EXERCISES[id];
       const opt = sel.options[sel.selectedIndex];
-      const planSets = opt?.dataset.sets || 3;
-      const planReps = opt?.dataset.reps || '10-12';
+      const targetSets = Number(opt && opt.dataset.sets ? opt.dataset.sets : 3);
+      const targetReps = opt && opt.dataset.reps ? opt.dataset.reps : '10-12';
 
       const today = new Date().toLocaleDateString();
-      const doneSets = logs.filter(l => l.id === id && l.date === today).reduce((acc, l) => acc + Number(l.sets || 1), 0);
+      const doneSets = logs
+        .filter(l => l.id === id && l.date === today)
+        .reduce((sum, l) => sum + Number(l.sets || 1), 0);
 
-      document.getElementById('today-sets-badge').innerText = `Виконано підходів: ${doneSets} / ${planSets}`;
+      document.getElementById('today-sets-chip').textContent = `Підходів: ${doneSets}/${targetSets}`;
       document.getElementById('workout-ex-meta').innerHTML = `
-        <div class="yellow-tag">🟡 ${ex.muscleLabel}</div>
+        <div class="yellow-pill">🟡 ${ex.muscleLabel}</div>
         <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${ex.name}</div>
-        <div class="sub-text">План: <b>${planSets} підходи</b> по <b>${planReps}</b> • ${ex.trains}</div>
+        <div class="sub-text">План: <b>${targetSets} підходи × ${targetReps}</b> • ${ex.trains}</div>
       `;
 
-      if (activeTab === 'workout') {
-        build3DModelForExercise(id);
-      }
+      setViewerExercise('workout', id);
     }
 
-    // === ЗАПИС ПІДХОДІВ ТА ВАГИ ===
-    function recordWorkoutResult() {
+    // === ЗАПИС ПІДХОДІВ ===
+    function saveWorkoutLog() {
       const id = document.getElementById('workout-ex-select').value;
-      const sets = Number(document.getElementById('w-sets').value) || 1;
+      const sets = Math.max(1, Number(document.getElementById('w-sets').value) || 1);
       const weight = Number(document.getElementById('w-weight').value);
-      const reps = document.getElementById('w-reps').value;
+      const reps = Number(document.getElementById('w-reps').value);
 
       if (!weight || !reps) {
-        tg.showAlert('Введи вагу та кількість повторень!');
+        showToast('Введи вагу та кількість повторень');
         return;
       }
 
@@ -876,30 +977,30 @@
         date: new Date().toLocaleDateString()
       });
 
-      localStorage.setItem('gym_logs_v5', JSON.stringify(logs));
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      safeSaveJSON(STORAGE_KEYS.logs, logs);
       document.getElementById('w-reps').value = '';
+      showToast('Підхід записано');
       renderWorkoutLogs();
       onWorkoutExerciseChange();
       renderAchievements();
     }
 
     function deleteWorkoutLog(uid) {
-      logs = logs.filter(l => l.uid !== uid);
-      localStorage.setItem('gym_logs_v5', JSON.stringify(logs));
+      logs = logs.filter(item => item.uid !== uid);
+      safeSaveJSON(STORAGE_KEYS.logs, logs);
       renderWorkoutLogs();
       onWorkoutExerciseChange();
       renderAchievements();
     }
 
     function renderWorkoutLogs() {
-      const el = document.getElementById('workout-logs');
+      const box = document.getElementById('workout-logs');
       if (!logs.length) {
-        el.innerHTML = '<p class="sub-text">Ще немає записаних підходів.</p>';
+        box.innerHTML = '<p class="sub-text">Ще немає записаних підходів.</p>';
         return;
       }
-      el.innerHTML = logs.slice(0, 20).map(item => `
-        <div class="log-item">
+      box.innerHTML = logs.slice(0, 25).map(item => `
+        <div class="log-row">
           <div>
             <b>${item.name}</b><br>
             <span class="sub-text">${item.sets} підх. × ${item.weight} кг × ${item.reps} повт. • ${item.date}</span>
@@ -909,101 +1010,101 @@
       `).join('');
     }
 
-    // === ДОСЯГНЕННЯ ТА СИЛУЕТ М'ЯЗІВ (ЗЕЛЕНИЙ / ЖОВТИЙ / ЧЕРВОНИЙ) ===
+    // === ДОСЯГНЕННЯ ТА СИЛУЕТ М'ЯЗІВ ===
     function toggleAchievements() {
       const panel = document.getElementById('ach-panel');
-      const btn = document.getElementById('ach-toggle-btn');
-      const arrow = document.getElementById('ach-arrow');
-      const isOpen = panel.classList.toggle('open');
-      btn.classList.toggle('open', isOpen);
-      arrow.innerText = isOpen ? '▲' : '▼';
-      if (isOpen) renderAchievements();
+      const btn = document.getElementById('ach-btn');
+      const chev = document.getElementById('ach-chevron');
+      const open = panel.classList.toggle('open');
+      btn.classList.toggle('open', open);
+      chev.textContent = open ? '▲' : '▼';
+      if (open) renderAchievements();
     }
 
     function renderAchievements() {
       const groups = [
-        { key: 'chest', label: 'Груди', svgIds: ['m-chest-l', 'm-chest-r'] },
-        { key: 'back', label: 'Спина', svgIds: ['m-back'] },
-        { key: 'legs', label: 'Ноги', svgIds: ['m-legs-l', 'm-legs-r'] },
-        { key: 'shoulders', label: 'Плечі', svgIds: ['m-shoulders-l', 'm-shoulders-r'] },
-        { key: 'arms', label: 'Руки', svgIds: ['m-arms-l', 'm-arms-r'] },
-        { key: 'core', label: 'Прес/Кор', svgIds: ['m-core'] }
+        { key: 'chest', label: 'Груди', parts: ['sil-chest-l', 'sil-chest-r'] },
+        { key: 'back', label: 'Спина', parts: ['sil-back'] },
+        { key: 'legs', label: 'Ноги', parts: ['sil-legs-l', 'sil-legs-r'] },
+        { key: 'shoulders', label: 'Плечі', parts: ['sil-shoulders-l', 'sil-shoulders-r'] },
+        { key: 'arms', label: 'Руки', parts: ['sil-arms-l', 'sil-arms-r'] },
+        { key: 'core', label: 'Прес/Кор', parts: ['sil-core'] }
       ];
 
-      let html = '';
-      groups.forEach(g => {
+      const listHtml = groups.map(g => {
         const gLogs = logs.filter(l => l.muscleGroup === g.key);
-        let statusColor = '#ffd600'; // жовтий — немає прогресу / ще немає даних
-        let statusText = 'Без змін';
+        let color = '#ffd600';
+        let text = 'Без змін';
 
         if (gLogs.length >= 2) {
-          const latest = Number(gLogs[0].weight);
-          const previous = Number(gLogs[1].weight);
-          if (latest > previous) {
-            statusColor = '#00e676'; // зелений — прогрес
-            statusText = `+${(latest - previous).toFixed(1)} кг (${latest} кг)`;
-          } else if (latest < previous) {
-            statusColor = '#ff1e1e'; // червоний — падіння
-            statusText = `${(latest - previous).toFixed(1)} кг (${latest} кг)`;
+          const curr = Number(gLogs[0].weight);
+          const prev = Number(gLogs[1].weight);
+          if (curr > prev) {
+            color = '#00e676';
+            text = `+${(curr - prev).toFixed(1)} кг (${curr} кг)`;
+          } else if (curr < prev) {
+            color = '#ff1e1e';
+            text = `${(curr - prev).toFixed(1)} кг (${curr} кг)`;
           } else {
-            statusColor = '#ffd600';
-            statusText = `${latest} кг (рівно)`;
+            color = '#ffd600';
+            text = `${curr} кг (рівно)`;
           }
         } else if (gLogs.length === 1) {
-          statusColor = '#ffd600';
-          statusText = `${gLogs[0].weight} кг (старт)`;
+          color = '#ffd600';
+          text = `${gLogs[0].weight} кг (старт)`;
         }
 
-        g.svgIds.forEach(svgId => {
-          const el = document.getElementById(svgId);
-          if (el) el.setAttribute('fill', statusColor);
+        g.parts.forEach(partId => {
+          const node = document.getElementById(partId);
+          if (node) node.setAttribute('fill', color);
         });
 
-        html += `
-          <div class="muscle-stat-item">
+        return `
+          <div class="muscle-row">
             <span>${g.label}</span>
-            <span style="color:${statusColor}; font-weight:700;">${statusText}</span>
+            <span style="color:${color}; font-weight:700;">${text}</span>
           </div>
         `;
-      });
+      }).join('');
 
-      document.getElementById('muscle-progress-list').innerHTML = html;
+      document.getElementById('muscle-progress-list').innerHTML = listHtml;
     }
 
-    // === ВКЛАДКА «ПЛАН» ===
-    function switchPlanMode(mode) {
-      document.getElementById('p-mode-custom').classList.toggle('active', mode === 'custom');
-      document.getElementById('p-mode-help').classList.toggle('active', mode === 'help');
-      document.getElementById('p-panel-custom').style.display = mode === 'custom' ? 'block' : 'none';
-      document.getElementById('p-panel-help').style.display = mode === 'help' ? 'block' : 'none';
-      if (mode === 'custom') renderPlanList();
+    // === ПЛАН (СКЛАСТИ ПЛАН + ДОПОМОГА З ПЛАНОМ) ===
+    function setPlanMode(mode) {
+      const isCustom = mode === 'custom';
+      document.getElementById('mode-custom').classList.toggle('active', isCustom);
+      document.getElementById('mode-help').classList.toggle('active', !isCustom);
+      document.getElementById('panel-custom').style.display = isCustom ? 'block' : 'none';
+      document.getElementById('panel-help').style.display = isCustom ? 'none' : 'block';
+      if (isCustom) renderPlanList();
     }
 
-    function addPlanItem() {
-      const day = document.getElementById('plan-day-select').value;
-      const id = document.getElementById('plan-ex-select').value;
-      const sets = Number(document.getElementById('plan-sets').value) || 3;
+    function addPlanExercise() {
+      const day = document.getElementById('plan-day').value;
+      const id = document.getElementById('plan-ex').value;
+      const sets = Math.max(1, Number(document.getElementById('plan-sets').value) || 3);
       const reps = document.getElementById('plan-reps').value.trim() || '12';
 
       if (!plan[day]) plan[day] = [];
-      plan[day].push({ uid: Date.now(), id, sets, reps });
-      localStorage.setItem('gym_plan_v5', JSON.stringify(plan));
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      plan[day].push({ uid: Date.now() + Math.random(), id, sets, reps });
+      safeSaveJSON(STORAGE_KEYS.plan, plan);
+      showToast('Додано до плану');
       renderPlanList();
-      loadDayExercises();
+      loadWorkoutDay();
     }
 
-    function removePlanItem(day, uid) {
-      plan[day] = (plan[day] || []).filter(x => x.uid !== uid);
-      localStorage.setItem('gym_plan_v5', JSON.stringify(plan));
+    function removePlanExercise(day, uid) {
+      plan[day] = (plan[day] || []).filter(item => item.uid !== uid);
+      safeSaveJSON(STORAGE_KEYS.plan, plan);
       renderPlanList();
-      loadDayExercises();
+      loadWorkoutDay();
     }
 
     function renderPlanList() {
-      const day = document.getElementById('plan-day-select').value;
+      const day = document.getElementById('plan-day').value;
       const items = plan[day] || [];
-      const box = document.getElementById('plan-items-box');
+      const box = document.getElementById('plan-list');
 
       if (!items.length) {
         box.innerHTML = `<p class="sub-text">У «${day}» ще немає вправ.</p>`;
@@ -1013,32 +1114,40 @@
       box.innerHTML = `<h4>${day}</h4>` + items.map(item => {
         const ex = EXERCISES[item.id] || { name: item.id };
         return `
-          <div class="plan-row">
+          <div class="plan-item">
             <div>
               <b>${ex.name}</b><br>
               <span class="sub-text">${item.sets} підходи × ${item.reps}</span>
             </div>
-            <button class="del-btn" onclick="removePlanItem('${day}', ${item.uid})">✕</button>
+            <button class="del-btn" onclick="removePlanExercise('${day}', ${item.uid})">✕</button>
           </div>
         `;
       }).join('');
     }
 
-    async function askPlanHelp() {
-      const days = document.getElementById('help-days-select').value;
-      const out = document.getElementById('help-result-box');
+    function extractJSONArray(text) {
+      const clean = String(text || '').replace(/```json|```/gi, '').trim();
+      const start = clean.indexOf('[');
+      const end = clean.lastIndexOf(']');
+      if (start === -1 || end === -1) throw new Error('Invalid JSON');
+      return JSON.parse(clean.slice(start, end + 1));
+    }
 
-      if (API_KEY === 'ВСТАВ_СВІЙ_GEMINI_API_KEY') {
-        out.innerHTML = '<p class="sub-text" style="color:var(--red);">Встав Gemini API Key у код index.html для кнопки «Допомога з планом тренування».</p>';
+    async function generateHelpPlan() {
+      const days = document.getElementById('help-days').value;
+      const out = document.getElementById('help-output');
+
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'ВСТАВ_СВІЙ_GEMINI_API_KEY') {
+        out.innerHTML = '<p class="sub-text" style="color:var(--red);">Встав свій Gemini API Key у змінну GEMINI_API_KEY у файлі index.html.</p>';
         return;
       }
 
-      out.innerHTML = '<p class="sub-text">⏳ Підбираю план тренувань...</p>';
+      out.innerHTML = '<p class="sub-text">⏳ Складаю план під твої параметри...</p>';
       const ids = Object.keys(EXERCISES).join(', ');
-      const prompt = `Склади план тренувань на ${days} дні. Користувач: ${profile.gender}, ${profile.age} років, зріст ${profile.height} см, вага ${profile.weight} кг, ціль: ${profile.goal}, графік: ${days} рази на тиждень. Використовуй ТІЛЬКИ ID: [${ids}]. Поверни СТРОГО JSON-масив: [{"day":"День 1","exercises":[{"id":"bench","sets":3,"reps":"10-12"}]}]`;
+      const prompt = `Склади план тренувань на ${days} дні. Користувач: ${profile.gender}, ${profile.age} р., зріст ${profile.height} см, вага ${profile.weight} кг, ціль: ${profile.goal}, частота: ${days} разів/тиждень. Використовуй ТІЛЬКИ ці ID вправ: [${ids}]. Поверни СТРОГО JSON-масив: [{"day":"День 1","exercises":[{"id":"bench","sets":3,"reps":"10-12"}]}]`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1047,179 +1156,170 @@
           })
         });
         const data = await res.json();
-        const suggested = JSON.parse(data.candidates[0].content.parts[0].text);
+        const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        const suggested = extractJSONArray(rawText);
 
         out.innerHTML = suggested.map(d => `
           <div class="plan-box">
-            <h4 style="color:var(--yellow);">${d.day}</h4>
-            ${d.exercises.map(ex => {
-              const info = EXERCISES[ex.id] || { name: ex.id };
+            <h4 style="color:var(--yellow);">${d.day || 'День'}</h4>
+            ${(d.exercises || []).map(ex => {
+              const validId = EXERCISES[ex.id] ? ex.id : 'bench';
+              const info = EXERCISES[validId];
               return `
-                <div class="plan-row">
+                <div class="plan-item">
                   <div>
                     <b>${info.name}</b><br>
-                    <span class="sub-text">${ex.sets} підходи × ${ex.reps}</span>
+                    <span class="sub-text">${ex.sets || 3} підходи × ${ex.reps || '12'}</span>
                   </div>
-                  <button class="btn-sm" onclick="applyToCustomPlan('${d.day}', '${ex.id}', ${ex.sets}, '${ex.reps}')">+ У план</button>
+                  <button class="btn-sm" onclick="addSuggestedToPlan('${d.day || 'День 1'}', '${validId}', ${Number(ex.sets) || 3}, '${ex.reps || '12'}')">+ У план</button>
                 </div>
               `;
             }).join('')}
           </div>
         `).join('');
-      } catch (e) {
-        out.innerHTML = '<p class="sub-text" style="color:var(--red);">Помилка отримання плану. Перевір API-ключ.</p>';
+      } catch (_) {
+        out.innerHTML = '<p class="sub-text" style="color:var(--red);">Не вдалося отримати план. Перевір API-ключ або з\'єднання.</p>';
       }
     }
 
-    function applyToCustomPlan(dayName, id, sets, reps) {
-      const dayKey = plan[dayName] ? dayName : 'День 1';
-      plan[dayKey].push({ uid: Date.now() + Math.random(), id, sets, reps });
-      localStorage.setItem('gym_plan_v5', JSON.stringify(plan));
-      loadDayExercises();
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      tg.showAlert(`Додано у «${dayKey}»!`);
+    function addSuggestedToPlan(dayLabel, id, sets, reps) {
+      const key = plan[dayLabel] ? dayLabel : 'День 1';
+      plan[key].push({ uid: Date.now() + Math.random(), id, sets, reps });
+      safeSaveJSON(STORAGE_KEYS.plan, plan);
+      loadWorkoutDay();
+      showToast(`Додано у «${key}»`);
     }
 
-    // === 3D ПЕРЕГЛЯДАЧ (THREE.JS) ===
-    let scene, camera, renderer, rootGroup, athleteGroup, movingGroup, machineGroup;
-    let dragging = false, lastX = 0, lastY = 0;
-    let rotY = 0.5, rotX = 0.2, autoRotate = true;
-    let activeMotion = 'bench_press';
-    let initialized3D = false;
+    // === НЕЗАЛЕЖНІ 3D-ПЕРЕГЛЯДАЧІ (КАТАЛОГ + ТРЕНУВАННЯ) ===
+    const viewers = {};
+    let autoRotate = true;
+    let dragState = { active: false, key: null, x: 0, y: 0 };
 
-    function setup3DViewer() {
-      if (initialized3D) return;
-      scene = new THREE.Scene();
+    function createSingleViewer(key, wrapId, canvasId) {
+      if (!window.THREE) return null;
+      const wrap = document.getElementById(wrapId);
+      const canvas = document.getElementById(canvasId);
+      if (!wrap || !canvas) return null;
+
+      const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x040404);
 
-      camera = new THREE.PerspectiveCamera(45, 320 / 220, 0.1, 100);
-      camera.position.set(0, 1.45, 4.3);
+      const w = Math.max(240, wrap.clientWidth || 300);
+      const h = Math.max(180, wrap.clientHeight || 230);
+
+      const camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
+      camera.position.set(0, 1.45, 4.35);
       camera.lookAt(0, 1.05, 0);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.9);
-      dir.position.set(3, 6, 4);
-      scene.add(dir);
-      const redPoint = new THREE.PointLight(0xff1e1e, 1.2, 10);
-      redPoint.position.set(-2.5, 2, -2);
-      scene.add(redPoint);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      keyLight.position.set(3, 6, 4);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0xff1e1e, 1.25, 10);
+      rimLight.position.set(-2.5, 2, -2);
+      scene.add(rimLight);
 
-      const grid = new THREE.GridHelper(6, 12, 0xff1e1e, 0x222222);
+      const grid = new THREE.GridHelper(6, 12, 0xff1e1e, 0x202020);
       scene.add(grid);
 
-      rootGroup = new THREE.Group();
-      scene.add(rootGroup);
+      const root = new THREE.Group();
+      scene.add(root);
 
-      ['viewer-catalog-3d', 'viewer-workout-3d'].forEach(wrapId => {
-        const wrap = document.getElementById(wrapId);
-        wrap.addEventListener('pointerdown', e => {
-          dragging = true;
-          lastX = e.clientX;
-          lastY = e.clientY;
-        });
+      wrap.addEventListener('pointerdown', e => {
+        dragState = { active: true, key, x: e.clientX, y: e.clientY };
       });
 
-      window.addEventListener('pointerup', () => { dragging = false; });
-      window.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        rotY += (e.clientX - lastX) * 0.012;
-        rotX = Math.max(-0.5, Math.min(0.85, rotX + (e.clientY - lastY) * 0.008));
-        lastX = e.clientX;
-        lastY = e.clientY;
-      });
-
-      initialized3D = true;
-      attach3DToTarget('viewer-workout-3d', 'canvas-workout-3d');
-      build3DModelForExercise(document.getElementById('workout-ex-select').value);
-      loop3D();
+      return {
+        key,
+        wrap,
+        scene,
+        camera,
+        renderer,
+        root,
+        rotY: 0.48,
+        rotX: 0.18,
+        motion: 'bench_press',
+        athlete: null,
+        moving: null
+      };
     }
 
-    function attach3DToTarget(wrapId, canvasId) {
-      if (!initialized3D) return;
-      const wrap = document.getElementById(wrapId);
-      const oldCanvas = document.getElementById(canvasId);
-      if (oldCanvas && renderer.domElement !== oldCanvas) {
-        oldCanvas.replaceWith(renderer.domElement);
-      } else if (!renderer.domElement.parentNode || renderer.domElement.parentNode !== wrap) {
-        wrap.prepend(renderer.domElement);
+    function disposeGroup(group) {
+      if (!group) return;
+      group.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+    }
+
+    function buildExerciseRig(viewer, id) {
+      if (!viewer) return;
+      while (viewer.root.children.length > 0) {
+        const child = viewer.root.children[0];
+        disposeGroup(child);
+        viewer.root.remove(child);
       }
-      renderer.domElement.id = canvasId;
-      const w = wrap.clientWidth || 320;
-      const h = wrap.clientHeight || 220;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-
-    function toggleAutoRotate() {
-      autoRotate = !autoRotate;
-      const label = autoRotate ? 'Авто: ON' : 'Авто: OFF';
-      ['rot-btn-catalog', 'rot-btn-workout'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerText = label;
-      });
-    }
-
-    function build3DModelForExercise(id) {
-      if (!initialized3D) return;
-      while (rootGroup.children.length > 0) rootGroup.remove(rootGroup.children[0]);
 
       const ex = EXERCISES[id];
-      activeMotion = ex.motion;
+      viewer.motion = ex.motion;
 
-      athleteGroup = new THREE.Group();
-      machineGroup = new THREE.Group();
-      movingGroup = new THREE.Group();
+      const athlete = new THREE.Group();
+      const machine = new THREE.Group();
+      const moving = new THREE.Group();
 
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe0e0e0, roughness: 0.5 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e2e2, roughness: 0.5 });
       const darkMat = new THREE.MeshStandardMaterial({ color: 0x242424, roughness: 0.6 });
       const redMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, roughness: 0.4 });
       const yellowMat = new THREE.MeshStandardMaterial({
         color: 0xffd600,
-        emissive: 0xaa8800,
+        emissive: 0x997a00,
         emissiveIntensity: 0.45,
         roughness: 0.3
       });
 
-      const matZone = z => (ex.muscleGroup === z ? yellowMat : bodyMat);
+      const zoneMat = zone => (ex.muscleGroup === zone ? yellowMat : bodyMat);
 
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), bodyMat);
       head.position.set(0, 1.65, 0);
-      athleteGroup.add(head);
+      athlete.add(head);
 
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.28), matZone('chest'));
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.28), zoneMat('chest'));
       chest.position.set(0, 1.32, 0);
-      athleteGroup.add(chest);
+      athlete.add(chest);
 
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.05), matZone('back'));
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.05), zoneMat('back'));
       back.position.set(0, 1.32, -0.145);
-      athleteGroup.add(back);
+      athlete.add(back);
 
-      const core = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.24), matZone('core'));
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.24), zoneMat('core'));
       core.position.set(0, 1.02, 0);
-      athleteGroup.add(core);
+      athlete.add(core);
 
-      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), matZone('shoulders'));
+      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), zoneMat('shoulders'));
       shL.position.set(-0.35, 1.44, 0);
       const shR = shL.clone();
       shR.position.set(0.35, 1.44, 0);
-      athleteGroup.add(shL, shR);
+      athlete.add(shL, shR);
 
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.52, 12), matZone('arms'));
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.52, 12), zoneMat('arms'));
       armL.position.set(-0.36, 1.16, 0.08);
       armL.rotation.x = -0.25;
       const armR = armL.clone();
       armR.position.set(0.36, 1.16, 0.08);
-      athleteGroup.add(armL, armR);
+      athlete.add(armL, armR);
 
-      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.85, 14), matZone('legs'));
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.85, 14), zoneMat('legs'));
       legL.position.set(-0.16, 0.45, 0);
       const legR = legL.clone();
       legR.position.set(0.16, 0.45, 0);
-      athleteGroup.add(legL, legR);
+      athlete.add(legL, legR);
 
       if (ex.equipment === 'bench') {
         const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 1.6), darkMat);
@@ -1228,10 +1328,10 @@
         f1.position.set(0, 0.25, 0.6);
         const f2 = f1.clone();
         f2.position.set(0, 0.25, -0.6);
-        machineGroup.add(pad, f1, f2);
+        machine.add(pad, f1, f2);
 
-        athleteGroup.rotation.x = -Math.PI / 2;
-        athleteGroup.position.set(0, 0.66, 1.25);
+        athlete.rotation.x = -Math.PI / 2;
+        athlete.position.set(0, 0.66, 1.25);
 
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), bodyMat);
         bar.rotation.z = Math.PI / 2;
@@ -1240,8 +1340,8 @@
         p1.position.x = -0.65;
         const p2 = p1.clone();
         p2.position.x = 0.65;
-        movingGroup.add(bar, p1, p2);
-        movingGroup.position.set(0, 1.2, 0.12);
+        moving.add(bar, p1, p2);
+        moving.position.set(0, 1.2, 0.12);
       } else if (ex.equipment === 'lat_machine') {
         const tower = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.3, 0.16), darkMat);
         tower.position.set(0, 1.15, -0.55);
@@ -1249,20 +1349,20 @@
         topArm.position.set(0, 2.22, -0.25);
         const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), darkMat);
         seat.position.set(0, 0.55, 0.05);
-        machineGroup.add(tower, topArm, seat);
-        athleteGroup.position.set(0, 0.1, 0.05);
+        machine.add(tower, topArm, seat);
+        athlete.position.set(0, 0.1, 0.05);
 
         const latBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 10), redMat);
         latBar.rotation.z = Math.PI / 2;
-        movingGroup.add(latBar);
-        movingGroup.position.set(0, 1.95, 0.15);
+        moving.add(latBar);
+        moving.position.set(0, 1.95, 0.15);
       } else if (ex.equipment === 'rack') {
         const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.08), redMat);
         r1.position.set(-0.7, 1.05, -0.35);
         const r2 = r1.clone();
         r2.position.set(0.7, 1.05, -0.35);
-        machineGroup.add(r1, r2);
-        athleteGroup.position.set(0, 0, 0);
+        machine.add(r1, r2);
+        athlete.position.set(0, 0, 0);
 
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), bodyMat);
         bar.rotation.z = Math.PI / 2;
@@ -1271,54 +1371,117 @@
         p1.position.x = -0.65;
         const p2 = p1.clone();
         p2.position.x = 0.65;
-        movingGroup.add(bar, p1, p2);
-        movingGroup.position.set(0, 1.5, 0);
+        moving.add(bar, p1, p2);
+        moving.position.set(0, 1.5, 0);
       } else {
         const base = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.7), darkMat);
         base.position.set(0, 0.03, 0);
-        machineGroup.add(base);
-        athleteGroup.position.set(0, 0.05, 0);
+        machine.add(base);
+        athlete.position.set(0, 0.05, 0);
       }
 
-      rootGroup.add(machineGroup, athleteGroup, movingGroup);
+      viewer.athlete = athlete;
+      viewer.moving = moving;
+      viewer.root.add(machine, athlete, moving);
     }
 
-    function loop3D() {
-      requestAnimationFrame(loop3D);
-      if (!initialized3D) return;
-      if (autoRotate && !dragging) rotY += 0.008;
-      rootGroup.rotation.y = rotY;
-      rootGroup.rotation.x = rotX * 0.35;
+    function init3DViewers() {
+      if (viewers.catalog || viewers.workout) return;
+      viewers.catalog = createSingleViewer('catalog', 'wrap-catalog-3d', 'canvas-catalog-3d');
+      viewers.workout = createSingleViewer('workout', 'wrap-workout-3d', 'canvas-workout-3d');
 
-      const t = performance.now() * 0.003;
+      window.addEventListener('pointerup', () => {
+        dragState.active = false;
+        dragState.key = null;
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!dragState.active || !dragState.key) return;
+        const v = viewers[dragState.key];
+        if (!v) return;
+        v.rotY += (e.clientX - dragState.x) * 0.012;
+        v.rotX = Math.max(-0.5, Math.min(0.85, v.rotX + (e.clientY - dragState.y) * 0.008));
+        dragState.x = e.clientX;
+        dragState.y = e.clientY;
+      });
+
+      window.addEventListener('resize', () => {
+        resizeViewer('catalog');
+        resizeViewer('workout');
+      });
+
+      buildExerciseRig(viewers.catalog, document.getElementById('ex-catalog-select').value);
+      buildExerciseRig(viewers.workout, document.getElementById('workout-ex-select').value);
+      render3DFrame();
+    }
+
+    function setViewerExercise(key, id) {
+      const v = viewers[key];
+      if (!v) return;
+      buildExerciseRig(v, id);
+      resizeViewer(key);
+    }
+
+    function resizeViewer(key) {
+      const v = viewers[key];
+      if (!v || !v.wrap || !v.renderer) return;
+      const w = Math.max(240, v.wrap.clientWidth || 300);
+      const h = Math.max(180, v.wrap.clientHeight || 230);
+      v.camera.aspect = w / h;
+      v.camera.updateProjectionMatrix();
+      v.renderer.setSize(w, h);
+    }
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      const text = autoRotate ? 'Авто: ON' : 'Авто: OFF';
+      ['rot-catalog', 'rot-workout'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.textContent = text;
+      });
+    }
+
+    function updateViewerMotion(v, t) {
+      if (!v || !v.athlete) return;
       const w = (Math.sin(t) + 1) * 0.5;
-
-      if (activeMotion === 'bench_press') {
-        movingGroup.position.y = 0.92 + w * 0.42;
-      } else if (activeMotion === 'squat') {
+      if (v.motion === 'bench_press' && v.moving) {
+        v.moving.position.y = 0.92 + w * 0.42;
+      } else if (v.motion === 'squat') {
         const drop = w * 0.35;
-        athleteGroup.position.y = -drop;
-        movingGroup.position.y = 1.5 - drop;
-      } else if (activeMotion === 'lat_pull') {
-        movingGroup.position.y = 1.98 - w * 0.52;
-      } else if (activeMotion === 'shoulder_press') {
-        athleteGroup.position.y = 0.05 + w * 0.06;
-      } else if (activeMotion === 'bicep_curl') {
-        athleteGroup.rotation.z = Math.sin(t) * 0.06;
-      } else if (activeMotion === 'plank') {
-        athleteGroup.position.y = 0.05 + w * 0.04;
+        v.athlete.position.y = -drop;
+        if (v.moving) v.moving.position.y = 1.5 - drop;
+      } else if (v.motion === 'lat_pull' && v.moving) {
+        v.moving.position.y = 1.98 - w * 0.52;
+      } else if (v.motion === 'shoulder_press') {
+        v.athlete.position.y = 0.05 + w * 0.06;
+      } else if (v.motion === 'bicep_curl') {
+        v.athlete.rotation.z = Math.sin(t) * 0.06;
+      } else if (v.motion === 'plank') {
+        v.athlete.position.y = 0.05 + w * 0.04;
       }
-
-      renderer.render(scene, camera);
     }
 
-    window.addEventListener('resize', () => {
-      if (!initialized3D) return;
-      if (activeTab === 'exercises') attach3DToTarget('viewer-catalog-3d', 'canvas-catalog-3d');
-      if (activeTab === 'workout') attach3DToTarget('viewer-workout-3d', 'canvas-workout-3d');
-    });
+    function render3DFrame() {
+      requestAnimationFrame(render3DFrame);
+      const t = performance.now() * 0.003;
 
-    initAppFlow();
+      const activeViewerKey = currentTab === 'exercises' ? 'catalog' : (currentTab === 'workout' ? 'workout' : null);
+      if (!activeViewerKey) return;
+
+      const v = viewers[activeViewerKey];
+      if (!v) return;
+
+      if (autoRotate && !(dragState.active && dragState.key === activeViewerKey)) {
+        v.rotY += 0.008;
+      }
+      v.root.rotation.y = v.rotY;
+      v.root.rotation.x = v.rotX * 0.35;
+
+      updateViewerMotion(v, t);
+      v.renderer.render(v.scene, v.camera);
+    }
+
+    bootstrap();
   </script>
 </body>
 </html>

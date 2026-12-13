@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Gym 3D — Тренування та План</title>
+  <title>APEX 3D — Тренування, Аналітика та План</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --bg: #000000;
       --surface: #070707;
+      --surface-2: #0d0d0d;
       --text: #ffffff;
-      --muted: #b3b3b3;
+      --muted: #b5b5b5;
       --red: #ff1e1e;
       --red-soft: rgba(255, 30, 30, 0.14);
       --yellow: #ffd600;
       --yellow-soft: rgba(255, 214, 0, 0.14);
       --green: #00e676;
+      --green-soft: rgba(0, 230, 118, 0.14);
     }
 
     * {
@@ -34,18 +36,19 @@
     }
 
     body {
-      padding: 12px 12px 56px;
+      padding: 12px 12px 64px;
     }
 
+    /* Тост */
     .toast {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: 16px;
-      background: #0b0b0b;
+      background: #0a0a0a;
       border: 1px solid var(--red);
       color: var(--text);
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -61,9 +64,10 @@
       transform: translateY(0);
     }
 
+    /* Екрани */
     #onboarding-screen {
       display: none;
-      min-height: calc(100vh - 68px);
+      min-height: calc(100vh - 76px);
       align-items: center;
       justify-content: center;
     }
@@ -73,7 +77,7 @@
     #main-app { display: none; }
     #main-app.active { display: block; }
 
-    /* 4 верхні кнопки */
+    /* Верхня навігація */
     .top-nav {
       position: sticky;
       top: 0;
@@ -95,7 +99,7 @@
       font-size: 11px;
       line-height: 1.2;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease;
     }
     .nav-btn.active {
       background: var(--red);
@@ -147,28 +151,30 @@
       color: var(--text);
       font-weight: 700;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 11px;
       transition: opacity 0.15s ease;
     }
     button.btn:active { opacity: 0.82; }
 
-    button.btn-sm {
+    button.btn-ghost {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--red);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 8px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
+    }
+    button.btn-ghost.active {
+      background: var(--red);
     }
 
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
     .row-3 { display: flex; gap: 6px; }
 
-    /* Окремі кнопки груп м'язів («Що качати») */
+    /* Групи м'язів */
     .muscle-groups-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -186,11 +192,9 @@
       font-weight: 700;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
     .mg-btn.active {
       background: var(--red);
-      color: var(--text);
     }
 
     .mg-detail-box {
@@ -198,15 +202,14 @@
       border-radius: 12px;
       padding: 12px;
       background: var(--bg);
-      margin-bottom: 12px;
     }
     .mg-ex-btn {
       width: 100%;
       margin-top: 7px;
-      padding: 9px 10px;
+      padding: 9px 11px;
       border-radius: 9px;
       border: 1px solid var(--red);
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
@@ -216,16 +219,16 @@
       cursor: pointer;
       text-align: left;
     }
-    .mg-ex-btn:hover, .mg-ex-btn.selected {
+    .mg-ex-btn.selected {
       border-color: var(--yellow);
       background: var(--yellow-soft);
     }
 
-    /* 3D переглядач */
+    /* Студійний 3D-переглядач */
     .viewer-3d {
       position: relative;
       width: 100%;
-      height: 230px;
+      height: 255px;
       border: 1px solid var(--red);
       border-radius: 12px;
       overflow: hidden;
@@ -242,7 +245,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       border: 1px solid var(--red);
       color: var(--text);
       font-size: 10px;
@@ -261,6 +264,26 @@
       font-size: 10px;
       font-weight: 700;
       padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .cam-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      gap: 5px;
+      justify-content: space-between;
+    }
+    .cam-btn {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--red);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 4px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -337,12 +360,39 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      padding: 5px 0;
+      padding: 6px 6px;
       border-bottom: 1px solid rgba(255, 30, 30, 0.25);
+      border-radius: 6px;
+      cursor: pointer;
     }
     .muscle-row:last-child { border-bottom: none; }
+    .muscle-row.selected { background: rgba(255, 255, 255, 0.06); }
 
-    /* Сьогоднішнє тренування */
+    .sil-part { cursor: pointer; transition: opacity 0.15s ease; }
+    .sil-part:hover { opacity: 0.8; }
+
+    /* Таймер відпочинку та метрики тренування */
+    .timer-box {
+      margin-top: 10px;
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg);
+    }
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .timer-clock {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+    .timer-clock.running { color: var(--yellow); }
+
     .today-head {
       display: flex;
       justify-content: space-between;
@@ -439,8 +489,8 @@
   <!-- ОДНОРАЗОВЕ ОПИТУВАННЯ ПРИ ПЕРШОМУ ВХОДІ -->
   <div id="onboarding-screen">
     <div class="card">
-      <h2>👋 Вітаємо</h2>
-      <p class="sub-text">Заповни анкету один раз — дані залишаться в особистому кабінеті, і ти зможеш змінювати їх у будь-який момент.</p>
+      <h2>👋 Профіль атлета</h2>
+      <p class="sub-text">Заповни дані один раз — розрахуємо твою норму, підлаштуємо план та збережемо у кабінеті.</p>
 
       <label>Ім'я</label>
       <input type="text" id="ob-name" placeholder="Введи ім'я">
@@ -485,7 +535,7 @@
         <option value="5">5 разів на тиждень</option>
       </select>
 
-      <button class="btn" onclick="completeOnboarding()">Зберегти та почати</button>
+      <button class="btn" onclick="completeOnboarding()">Зберегти та увійти</button>
     </div>
   </div>
 
@@ -501,28 +551,31 @@
     <!-- 1. ВКЛАДКА «ВПРАВИ» -->
     <section id="tab-exercises" class="section">
       <div class="card">
-        <h3>Що качати — вибір групи м'язів</h3>
-        <p class="sub-text">Натисни на групу м'язів, щоб переглянути її склад і список усіх вправ.</p>
+        <h3>Що качати — групи м'язів</h3>
+        <p class="sub-text">Обери групу м'язів, щоб побачити її анатомічний склад і всі вправи в залі.</p>
 
-        <!-- Окремі кнопки 1–8 -->
         <div class="muscle-groups-grid" id="muscle-group-buttons"></div>
-
-        <!-- Розписана група м'язів та вправи -->
         <div class="mg-detail-box" id="muscle-group-detail"></div>
       </div>
 
       <div class="card">
-        <h3>3D-переглядач вправи</h3>
+        <h3>3D-симулятор техніки</h3>
         <select id="ex-catalog-select" onchange="onCatalogExerciseChange()"></select>
 
         <div class="viewer-3d" id="wrap-catalog-3d">
           <canvas id="canvas-catalog-3d"></canvas>
-          <div class="viewer-tag">Крути 360° • Жовте = м'язи в роботі</div>
+          <div class="viewer-tag">360° огляд • Жовте = цільові м'язи</div>
           <button class="viewer-btn" id="rot-catalog" onclick="toggleAutoRotate()">Авто: ON</button>
+          <div class="cam-bar">
+            <button class="cam-btn" onclick="setCameraPreset('catalog', 'iso')">Огляд</button>
+            <button class="cam-btn" onclick="setCameraPreset('catalog', 'front')">Фронт</button>
+            <button class="cam-btn" onclick="setCameraPreset('catalog', 'side')">Збоку</button>
+            <button class="cam-btn" onclick="setCameraPreset('catalog', 'top')">Зверху</button>
+          </div>
         </div>
 
         <div class="info-box" id="catalog-info"></div>
-        <button class="btn" onclick="sendCatalogExerciseToWorkout()">Тренувати цю вправу →</button>
+        <button class="btn" onclick="sendCatalogExerciseToWorkout()">Перейти до тренування цієї вправи →</button>
       </div>
     </section>
 
@@ -534,7 +587,7 @@
       </button>
 
       <div class="ach-panel" id="ach-panel">
-        <h4>Силует м'язів та динаміка ваги</h4>
+        <h4>Силует м'язів та прогрес ваги</h4>
         <div class="legend">
           <span class="lg-green">● Зелений — прогрес</span>
           <span class="lg-yellow">● Жовтий — без змін</span>
@@ -544,22 +597,23 @@
         <div class="ach-grid">
           <svg width="112" height="212" viewBox="0 0 120 220" style="background:#000; border:1px solid var(--red); border-radius:10px; padding:6px;">
             <circle cx="60" cy="22" r="12" fill="#222" stroke="#fff" stroke-width="1.5"/>
-            <ellipse id="sil-shoulders-l" cx="35" cy="51" rx="9" ry="7" fill="#ffd600"/>
-            <ellipse id="sil-shoulders-r" cx="85" cy="51" rx="9" ry="7" fill="#ffd600"/>
-            <rect id="sil-chest-l" x="44" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
-            <rect id="sil-chest-r" x="61" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
-            <rect id="sil-back" x="53" y="49" width="14" height="23" rx="3" fill="#ffd600" opacity="0.45"/>
-            <rect id="sil-core" x="48" y="73" width="24" height="34" rx="5" fill="#ffd600"/>
-            <rect id="sil-arms-l" x="22" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
-            <rect id="sil-arms-r" x="88" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
-            <rect id="sil-legs-l" x="42" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
-            <rect id="sil-legs-r" x="63" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
-            <rect id="sil-calves-l" x="44" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
-            <rect id="sil-calves-r" x="65" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
+            <ellipse id="sil-shoulders-l" class="sil-part" onclick="focusMuscleRow('shoulders')" cx="35" cy="51" rx="9" ry="7" fill="#ffd600"/>
+            <ellipse id="sil-shoulders-r" class="sil-part" onclick="focusMuscleRow('shoulders')" cx="85" cy="51" rx="9" ry="7" fill="#ffd600"/>
+            <rect id="sil-chest-l" class="sil-part" onclick="focusMuscleRow('chest')" x="44" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
+            <rect id="sil-chest-r" class="sil-part" onclick="focusMuscleRow('chest')" x="61" y="46" width="15" height="24" rx="5" fill="#ffd600"/>
+            <rect id="sil-back" class="sil-part" onclick="focusMuscleRow('back')" x="53" y="49" width="14" height="23" rx="3" fill="#ffd600" opacity="0.5"/>
+            <rect id="sil-core" class="sil-part" onclick="focusMuscleRow('core')" x="48" y="73" width="24" height="34" rx="5" fill="#ffd600"/>
+            <rect id="sil-arms-l" class="sil-part" onclick="focusMuscleRow('arms')" x="22" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
+            <rect id="sil-arms-r" class="sil-part" onclick="focusMuscleRow('arms')" x="88" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
+            <rect id="sil-legs-l" class="sil-part" onclick="focusMuscleRow('legs')" x="42" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
+            <rect id="sil-legs-r" class="sil-part" onclick="focusMuscleRow('legs')" x="63" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
+            <rect id="sil-calves-l" class="sil-part" onclick="focusMuscleRow('calves')" x="44" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
+            <rect id="sil-calves-r" class="sil-part" onclick="focusMuscleRow('calves')" x="65" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
           </svg>
 
           <div id="muscle-progress-list"></div>
         </div>
+        <div class="sub-text" id="selected-muscle-note" style="margin-top:8px;">Натисни на м'яз на силуеті або в списку для деталей.</div>
       </div>
 
       <div class="card">
@@ -582,8 +636,14 @@
 
         <div class="viewer-3d" id="wrap-workout-3d">
           <canvas id="canvas-workout-3d"></canvas>
-          <div class="viewer-tag">3D тренажер • Крути 360°</div>
+          <div class="viewer-tag">3D тренажер • 360°</div>
           <button class="viewer-btn" id="rot-workout" onclick="toggleAutoRotate()">Авто: ON</button>
+          <div class="cam-bar">
+            <button class="cam-btn" onclick="setCameraPreset('workout', 'iso')">Огляд</button>
+            <button class="cam-btn" onclick="setCameraPreset('workout', 'front')">Фронт</button>
+            <button class="cam-btn" onclick="setCameraPreset('workout', 'side')">Збоку</button>
+            <button class="cam-btn" onclick="setCameraPreset('workout', 'top')">Зверху</button>
+          </div>
         </div>
 
         <div class="row-3" style="margin-top:10px;">
@@ -591,12 +651,30 @@
           <input type="number" id="w-weight" placeholder="Вага (кг)" min="0" step="0.5" inputmode="decimal" style="flex:1.1;">
           <input type="number" id="w-reps" placeholder="Повт." min="1" inputmode="numeric" style="flex:1;">
         </div>
-        <button class="btn" onclick="saveWorkoutLog()">+ Записати підхід</button>
+        <button class="btn" onclick="saveWorkoutLog()">+ Записати підхід та запустити відпочинок</button>
+
+        <!-- Таймер відпочинку між підходами -->
+        <div class="timer-box">
+          <div class="timer-top">
+            <span style="font-size:12px; font-weight:700; color:var(--muted);">⏱ ВІДПОЧИНОК МІЖ ПІДХОДАМИ</span>
+            <span class="timer-clock" id="rest-clock">01:30</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-ghost" onclick="startRestTimer(60)">60с</button>
+            <button class="btn-ghost" onclick="startRestTimer(90)">90с</button>
+            <button class="btn-ghost" onclick="startRestTimer(120)">120с</button>
+            <button class="btn-ghost" id="pause-timer-btn" onclick="togglePauseRestTimer()">Пауза</button>
+            <button class="btn-ghost" onclick="resetRestTimer()">Скинути</button>
+          </div>
+        </div>
       </div>
 
       <div class="card">
-        <h3>Історія підходів</h3>
-        <div id="workout-logs"></div>
+        <div class="today-head">
+          <h3 style="margin:0;">Історія підходів</h3>
+          <span class="sub-text" id="total-volume-label">Об'єм: 0 кг</span>
+        </div>
+        <div id="workout-logs" style="margin-top:6px;"></div>
       </div>
     </section>
 
@@ -658,6 +736,7 @@
       <div class="card">
         <h3 id="cab-heading">👤 Особистий кабінет</h3>
         <div class="stats-grid" id="cab-stats"></div>
+        <div class="info-box" id="cab-nutrition-tip" style="margin-top:0; margin-bottom:10px;"></div>
 
         <label>Ім'я</label>
         <input type="text" id="cab-name">
@@ -703,6 +782,10 @@
         </select>
 
         <button class="btn" onclick="saveCabinetChanges()">Зберегти зміни</button>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-ghost" style="flex:1;" onclick="resetAllLogsConfirm()">Очистити журнал підходів</button>
+          <button class="btn-ghost" style="flex:1;" onclick="reopenOnboarding()">Пройти анкету заново</button>
+        </div>
       </div>
     </section>
   </div>
@@ -718,280 +801,74 @@
     // ВСТАВ СЮДИ СВІЙ GEMINI API KEY:
     const GEMINI_API_KEY = 'ВСТАВ_СВІЙ_GEMINI_API_KEY';
 
-    // 8 груп м'язів («Що качати»)
     const MUSCLE_GROUPS = [
-      {
-        id: "chest",
-        num: "1",
-        title: "Груди",
-        muscles: "Великий і малий грудні м’язи.",
-        exercises: ["bench", "inc_bench", "chest_fly"]
-      },
-      {
-        id: "back",
-        num: "2",
-        title: "Спина",
-        muscles: "Найширші м’язи, трапеції, ромбоподібні м’язи.",
-        exercises: ["lat", "row_machine", "shrugs"]
-      },
-      {
-        id: "shoulders",
-        num: "3",
-        title: "Плечі",
-        muscles: "Передня, середня та задня дельти.",
-        exercises: ["press", "lat_raise", "rear_delt"]
-      },
-      {
-        id: "arms",
-        num: "4",
-        title: "Руки",
-        muscles: "Біцепс, трицепс, передпліччя.",
-        exercises: ["curl", "tricep_push", "forearm_curl"]
-      },
-      {
-        id: "legs",
-        num: "5",
-        title: "Ноги",
-        muscles: "Квадрицепси, біцепс стегна, привідні м’язи.",
-        exercises: ["squat", "leg_curl", "adductor"]
-      },
-      {
-        id: "glutes",
-        num: "6",
-        title: "Сідниці",
-        muscles: "Великий, середній та малий сідничні м’язи.",
-        exercises: ["hip_thrust", "glute_kickback", "abductor"]
-      },
-      {
-        id: "core",
-        num: "7",
-        title: "Прес",
-        muscles: "Прямий, косі та поперечний м’язи живота.",
-        exercises: ["plank", "crunch", "side_bend"]
-      },
-      {
-        id: "calves",
-        num: "8",
-        title: "Ікри",
-        muscles: "Литковий і камбалоподібний м’язи.",
-        exercises: ["calf_stand", "calf_seated"]
-      }
+      { id: "chest", num: "1", title: "Груди", muscles: "Великий і малий грудні м’язи.", exercises: ["bench", "inc_bench", "db_press", "db_fly", "chest_fly", "dips_chest"] },
+      { id: "back", num: "2", title: "Спина", muscles: "Найширші м’язи, трапеції, ромбоподібні м’язи.", exercises: ["lat", "row_machine", "bb_row", "db_row", "pullups", "shrugs", "hyperext"] },
+      { id: "shoulders", num: "3", title: "Плечі", muscles: "Передня, середня та задня дельти.", exercises: ["press", "ohp_barbell", "lat_raise", "rear_delt", "rear_fly", "upright_row"] },
+      { id: "arms", num: "4", title: "Руки", muscles: "Біцепс, трицепс, передпліччя.", exercises: ["curl", "hammer_curl", "preacher_curl", "tricep_push", "skullcrusher", "forearm_curl"] },
+      { id: "legs", num: "5", title: "Ноги", muscles: "Квадрицепси, біцепс стегна, привідні м’язи.", exercises: ["squat", "leg_press", "hack_squat", "rdl", "leg_curl", "adductor"] },
+      { id: "glutes", num: "6", title: "Сідниці", muscles: "Великий, середній та малий сідничні м’язи.", exercises: ["hip_thrust", "glute_kickback", "abductor", "lunges"] },
+      { id: "core", num: "7", title: "Прес", muscles: "Прямий, косі та поперечний м’язи живота.", exercises: ["plank", "crunch", "leg_raise", "twist_crunch", "side_bend"] },
+      { id: "calves", num: "8", title: "Ікри", muscles: "Литковий і камбалоподібний м’язи.", exercises: ["calf_stand", "calf_seated", "calf_leg_press"] }
     ];
 
     const EXERCISES = {
-      bench: {
-        name: "Жим штанги лежачи на горизонтальній лаві",
-        muscleGroup: "chest",
-        muscleLabel: "Груди (великий і малий грудні м’язи)",
-        trains: "Качає: великий і малий грудні м’язи, передні дельти, трицепси.",
-        purpose: "Для чого: базова вправа для сили та об'єму верхньої частини грудей.",
-        equipment: "bench",
-        motion: "bench_press"
-      },
-      inc_bench: {
-        name: "Жим на похилій лаві (верх грудей)",
-        muscleGroup: "chest",
-        muscleLabel: "Груди (великий і малий грудні м’язи)",
-        trains: "Качає: верхню частину великого грудного м’яза, малий грудний м’яз, передню дельту.",
-        purpose: "Для чого: формує наповнений верх грудей та вирівнює пропорції.",
-        equipment: "bench",
-        motion: "bench_press"
-      },
-      chest_fly: {
-        name: "Зведення рук у тренажері «Метелик»",
-        muscleGroup: "chest",
-        muscleLabel: "Груди (великий і малий грудні м’язи)",
-        trains: "Качає: внутрішню та центральну частину грудних м’язів.",
-        purpose: "Для чого: ізольовано навантажує груди без зайвого навантаження на трицепс.",
-        equipment: "seat",
-        motion: "shoulder_press"
-      },
-      lat: {
-        name: "Тяга верхнього блоку до грудей",
-        muscleGroup: "back",
-        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
-        trains: "Качає: найширші м’язи спини, ромбоподібні м’язи, середню частину трапецій.",
-        purpose: "Для чого: розширює спину та покращує поставу.",
-        equipment: "lat_machine",
-        motion: "lat_pull"
-      },
-      row_machine: {
-        name: "Горизонтальна тяга блоку до пояса",
-        muscleGroup: "back",
-        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
-        trains: "Качає: ромбоподібні м’язи, середні трапеції та найширші м’язи спини.",
-        purpose: "Для чого: додає спині товщини та стабілізує лопатки.",
-        equipment: "lat_machine",
-        motion: "lat_pull"
-      },
-      shrugs: {
-        name: "Шраги зі штангою або гантелями",
-        muscleGroup: "back",
-        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
-        trains: "Качає: верхню частину трапецієподібних м’язів та м’яз-підіймач лопатки.",
-        purpose: "Для чого: зміцнює верх спини та ділянку між шиєю й плечима.",
-        equipment: "rack",
-        motion: "shoulder_press"
-      },
-      press: {
-        name: "Жим штанги/гантелей над головою",
-        muscleGroup: "shoulders",
-        muscleLabel: "Плечі (передня, середня та задня дельти)",
-        trains: "Качає: передню та середню дельти, частково задню дельту і трицепс.",
-        purpose: "Для чого: розвиває силу плечового пояса та стабільність у жимах.",
-        equipment: "seat",
-        motion: "shoulder_press"
-      },
-      lat_raise: {
-        name: "Махи гантелями в сторони",
-        muscleGroup: "shoulders",
-        muscleLabel: "Плечі (передня, середня та задня дельти)",
-        trains: "Качає: середню дельту плеча.",
-        purpose: "Для чого: візуально розширює лінію плечей.",
-        equipment: "seat",
-        motion: "bicep_curl"
-      },
-      rear_delt: {
-        name: "Розведення в тренажері зворотним хватом",
-        muscleGroup: "shoulders",
-        muscleLabel: "Плечі (передня, середня та задня дельти)",
-        trains: "Качає: задню дельту плеча та ромбоподібні м’язи.",
-        purpose: "Для чого: балансує плечовий суглоб і вирівнює поставу.",
-        equipment: "seat",
-        motion: "bicep_curl"
-      },
-      curl: {
-        name: "Згинання рук зі штангою / гантелями на біцепс",
-        muscleGroup: "arms",
-        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
-        trains: "Качає: біцепс плеча та м'язи передпліччя.",
-        purpose: "Для чого: збільшує об'єм та силу передньої поверхні рук.",
-        equipment: "seat",
-        motion: "bicep_curl"
-      },
-      tricep_push: {
-        name: "Розгинання рук на верхньому блоці (трицепс)",
-        muscleGroup: "arms",
-        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
-        trains: "Качає: трицепс плеча (усі три головки).",
-        purpose: "Для чого: формує задню частину руки та підсилює жими.",
-        equipment: "lat_machine",
-        motion: "lat_pull"
-      },
-      forearm_curl: {
-        name: "Згинання кистей з гантелями / штангою",
-        muscleGroup: "arms",
-        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
-        trains: "Качає: згиначі та розгиначі передпліччя.",
-        purpose: "Для чого: зміцнює хват і кистьові суглоби.",
-        equipment: "seat",
-        motion: "bicep_curl"
-      },
-      squat: {
-        name: "Присідання зі штангою на стійці",
-        muscleGroup: "legs",
-        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
-        trains: "Качає: квадрицепси, біцепс стегна та привідні м’язи стегна.",
-        purpose: "Для чого: базова вправа для сили та маси ніг.",
-        equipment: "rack",
-        motion: "squat"
-      },
-      leg_curl: {
-        name: "Згинання ніг лежачи / сидячи в тренажері",
-        muscleGroup: "legs",
-        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
-        trains: "Качає: задню поверхню стегна (біцепс стегна).",
-        purpose: "Для чого: зміцнює задню лінію ніг і захищає коліна.",
-        equipment: "bench",
-        motion: "squat"
-      },
-      adductor: {
-        name: "Зведення ніг у тренажері",
-        muscleGroup: "legs",
-        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
-        trains: "Качає: привідні м’язи внутрішньої поверхні стегна.",
-        purpose: "Для чого: стабілізує таз і опрацьовує внутрішню частину стегон.",
-        equipment: "seat",
-        motion: "squat"
-      },
-      hip_thrust: {
-        name: "Сідничний місток / жим стегон",
-        muscleGroup: "glutes",
-        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
-        trains: "Качає: великий, середній і малий сідничні м’язи.",
-        purpose: "Для чого: ключова вправа для розвитку сили та форми сідниць.",
-        equipment: "bench",
-        motion: "bench_press"
-      },
-      glute_kickback: {
-        name: "Відведення ноги назад у кросовері / тренажері",
-        muscleGroup: "glutes",
-        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
-        trains: "Качає: великий та малий сідничні м’язи.",
-        purpose: "Для чого: прицільно навантажує сідниці з мінімальним тиском на поперек.",
-        equipment: "seat",
-        motion: "squat"
-      },
-      abductor: {
-        name: "Відведення ніг у сторони в тренажері",
-        muscleGroup: "glutes",
-        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
-        trains: "Качає: середній та малий сідничні м’язи.",
-        purpose: "Для чого: зміцнює бічну частину сідниць та стабільність таза.",
-        equipment: "seat",
-        motion: "squat"
-      },
-      plank: {
-        name: "Планка на опорі",
-        muscleGroup: "core",
-        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
-        trains: "Качає: поперечний, прямий і косі м’язи живота.",
-        purpose: "Для чого: зміцнює м’язи кору та стабілізує корпус.",
-        equipment: "mat",
-        motion: "plank"
-      },
-      crunch: {
-        name: "Скручування на прес",
-        muscleGroup: "core",
-        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
-        trains: "Качає: прямий м’яз живота.",
-        purpose: "Для чого: формує рельєф передньої стінки живота.",
-        equipment: "mat",
-        motion: "plank"
-      },
-      side_bend: {
-        name: "Бічні нахили / робота на косі м’язи",
-        muscleGroup: "core",
-        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
-        trains: "Качає: зовнішні та внутрішні косі м’язи живота.",
-        purpose: "Для чого: тренує бічну стабілізацію корпусу та повороти тулуба.",
-        equipment: "mat",
-        motion: "plank"
-      },
-      calf_stand: {
-        name: "Підйом на носки стоячи",
-        muscleGroup: "calves",
-        muscleLabel: "Ікри (литковий і камбалоподібний м’язи)",
-        trains: "Качає: литковий м’яз та частково камбалоподібний м’яз.",
-        purpose: "Для чого: розвиває силу гомілки, стрибучість та об'єм ікр.",
-        equipment: "rack",
-        motion: "shoulder_press"
-      },
-      calf_seated: {
-        name: "Підйом на носки сидячи в тренажері",
-        muscleGroup: "calves",
-        muscleLabel: "Ікри (литковий і камбалоподібний м’язи)",
-        trains: "Качає: камбалоподібний м’яз та литковий м’яз.",
-        purpose: "Для чого: прицільно пропрацьовує глибокий шар м’язів гомілки.",
-        equipment: "seat",
-        motion: "shoulder_press"
-      }
+      bench: { name: "Жим штанги лежачи на горизонтальній лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: великий і малий грудні м’язи, передні дельти, трицепси.", purpose: "Для чого: базова вправа для розвитку загальної сили та об'єму грудних м'язів.", equipment: "bench", motion: "bench_press" },
+      inc_bench: { name: "Жим штанги або гантелей на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: верхню частину великого грудного, малий грудний м'яз та передню дельту.", purpose: "Для чого: формує верх грудей і вирівнює пропорції верхньої частини торса.", equipment: "incline_bench", motion: "bench_press" },
+      db_press: { name: "Жим гантелей лежачи на лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: великий і малий грудні м'язи, стабілізатори плеча, трицепси.", purpose: "Для чого: забезпечує глибшу амплітуду розтягнення грудних м'язів і незалежну роботу сторін.", equipment: "bench", motion: "db_press" },
+      db_fly: { name: "Розведення гантелей лежачи на лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: великий і малий грудні м'язи в розтягнутій позиції.", purpose: "Для чого: ізольовано розтягує та пропрацьовує грудний масив.", equipment: "bench", motion: "fly_motion" },
+      chest_fly: { name: "Зведення рук у тренажері «Метелик»", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: великий і малий грудні м'язи з постійним опором.", purpose: "Для чого: точно навантажує грудні м'язи без перевантаження ліктів і трицепса.", equipment: "seat", motion: "fly_motion" },
+      dips_chest: { name: "Віджимання на брусах з нахилом корпусу вперед", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м’язи)", trains: "Качає: нижню та центральну частини грудних м'язів, передню дельту, трицепс.", purpose: "Для чого: формує нижній край грудей і розвиває силу жиму власної ваги.", equipment: "rack", motion: "dips" },
+
+      lat: { name: "Тяга верхнього блоку до грудей", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: найширші м'язи спини, ромбоподібні м'язи, середню частину трапецій.", purpose: "Для чого: розширює спину та допомагає тримати рівну поставу.", equipment: "lat_machine", motion: "lat_pull" },
+      row_machine: { name: "Горизонтальна тяга блоку / тренажера до пояса", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: ромбоподібні м'язи, середні трапеції, найширші м'язи спини.", purpose: "Для чого: додає спині щільності та зміцнює міжлопаткову зону.", equipment: "lat_machine", motion: "row_pull" },
+      bb_row: { name: "Тяга штанги в нахилі до пояса", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: найширші м'язи, ромбоподібні м'язи, трапеції та розгиначі спини.", purpose: "Для чого: базова вправа для розвитку товщини та сили всієї спини.", equipment: "rack", motion: "bent_row" },
+      db_row: { name: "Тяга гантелі однією рукою в нахилі", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: найширший м'яз спини, ромбоподібний м'яз і трапецію.", purpose: "Для чого: дозволяє усунути асиметрію спини та краще відчути скорочення м'язів.", equipment: "bench", motion: "row_pull" },
+      pullups: { name: "Підтягування на перекладині / гравітроні", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: найширші м'язи спини, ромбоподібні, трапеції, біцепс.", purpose: "Для чого: формує V-подібну спину та розвиває відносну силу.", equipment: "lat_machine", motion: "lat_pull" },
+      shrugs: { name: "Шраги зі штангою або гантелями", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: верхню та середню частини трапецієподібних м'язів і ромбоподібні.", purpose: "Для чого: зміцнює верх спини та ділянку трапецій.", equipment: "rack", motion: "shrug_motion" },
+      hyperext: { name: "Гіперекстензія (розгинання спини на тренажері)", muscleGroup: "back", muscleLabel: "Спина (найширші, трапеції, ромбоподібні)", trains: "Качає: м'язи-розгиначі спини, сідниці та біцепс стегна.", purpose: "Для чого: зміцнює м'язовий корсет спини та готує поперек до базових вправ.", equipment: "incline_bench", motion: "hyperext_motion" },
+
+      press: { name: "Жим гантелей сидячи на плечі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: передню та середню дельти, частково задню дельту і трицепс.", purpose: "Для чого: розвиває силу плечового пояса та стабільність суглобів.", equipment: "seat", motion: "shoulder_press" },
+      ohp_barbell: { name: "Армійський жим штанги стоячи / сидячи", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: передню і середню дельти, стабілізатори корпусу, трицепс.", purpose: "Для чого: базова силова вправа для плечей та жиму над головою.", equipment: "rack", motion: "shoulder_press" },
+      lat_raise: { name: "Махи гантелями в сторони", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: середню дельту плеча.", purpose: "Для чого: прицільно розширює плечі та формує їхній округлий контур.", equipment: "seat", motion: "lat_raise_motion" },
+      rear_delt: { name: "Махи гантелями в нахилі (задня дельта)", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: задню дельту плеча, ромбоподібні та середні трапеції.", purpose: "Для чого: розвиває задню частину плеча та підтримує правильну поставу.", equipment: "seat", motion: "fly_motion" },
+      rear_fly: { name: "Розведення в тренажері на задню дельту", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: задню дельту плеча.", purpose: "Для чого: ізольовано навантажує задню дельту без читингу корпусом.", equipment: "seat", motion: "fly_motion" },
+      upright_row: { name: "Тяга штанги або блоку до підборіддя", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Качає: середню та передню дельти, верх трапецій.", purpose: "Для чого: опрацьовує плечовий пояс і допомагає при підйомі ваги вгору.", equipment: "lat_machine", motion: "lat_pull" },
+
+      curl: { name: "Згинання рук зі штангою / гантелями на біцепс", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: біцепс плеча та м'язи передпліччя.", purpose: "Для чого: збільшує силу та об'єм передньої частини рук.", equipment: "seat", motion: "bicep_curl" },
+      hammer_curl: { name: "«Молотки» — згинання рук з гантелями нейтральним хватом", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: плечовий м'яз (брахіаліс), біцепс і передпліччя.", purpose: "Для чого: додає товщини руці та зміцнює передпліччя й хват.", equipment: "seat", motion: "bicep_curl" },
+      preacher_curl: { name: "Згинання рук на біцепс на лаві Скотта", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: біцепс плеча без розгойдування корпусу.", purpose: "Для чого: ізольовано навантажує біцепс і прибирає інерцію.", equipment: "seat", motion: "bicep_curl" },
+      tricep_push: { name: "Розгинання рук на верхньому блоці (трицепс)", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: трицепс плеча (усі головки).", purpose: "Для чого: формує задню поверхню руки та підсилює жимові рухи.", equipment: "lat_machine", motion: "tricep_ext" },
+      skullcrusher: { name: "Французький жим лежачи (трицепс)", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: довгу та латеральну головки трицепса.", purpose: "Для чого: ефективно розвиває об'єм трицепса на повній амплітуді.", equipment: "bench", motion: "tricep_ext" },
+      forearm_curl: { name: "Згинання кистей з гантелями / штангою", muscleGroup: "arms", muscleLabel: "Руки (біцепс, трицепс, передпліччя)", trains: "Качає: м'язи передпліччя.", purpose: "Для чого: зміцнює хват, кисті та витривалість при утриманні ваги.", equipment: "seat", motion: "bicep_curl" },
+
+      squat: { name: "Присідання зі штангою на стійці", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: квадрицепси, біцепс стегна, привідні м'язи та сідниці.", purpose: "Для чого: головна базова вправа для розвитку сили та маси ніг.", equipment: "rack", motion: "squat" },
+      leg_press: { name: "Жим ногами в тренажері під кутом", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: квадрицепси, привідні м'язи стегна, біцепс стегна і сідниці.", purpose: "Для чого: дозволяє безпечно працювати з великою вагою на ноги без осьового навантаження на хребет.", equipment: "leg_press_machine", motion: "leg_press_motion" },
+      hack_squat: { name: "Гак-присідання в тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: квадрицепси та привідні м'язи стегна.", purpose: "Для чого: акцентовано навантажує передню поверхню стегна по фіксованій траєкторії.", equipment: "rack", motion: "squat" },
+      rdl: { name: "Румунська тяга (нахили з гантелями або штангою)", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: біцепс стегна (задню поверхню стегна), сідниці та розгиначі спини.", purpose: "Для чого: зміцнює задню поверхню стегна та покращує еластичність м'язів ніг.", equipment: "rack", motion: "rdl_motion" },
+      leg_curl: { name: "Згинання ніг у тренажері (біцепс стегна)", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: біцепс стегна (задню поверхню стегна).", purpose: "Для чого: ізольовано зміцнює задню поверхню стегна та стабілізує колінний суглоб.", equipment: "bench", motion: "leg_curl_motion" },
+      adductor: { name: "Зведення стегон у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Качає: привідні м'язи внутрішньої поверхні стегна.", purpose: "Для чого: зміцнює внутрішню частину стегон і стабілізує таз.", equipment: "seat", motion: "squat" },
+
+      hip_thrust: { name: "Сідничний місток з опорою на лаву", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Качає: великий, середній та малий сідничні м'язи.", purpose: "Для чого: базова вправа для розвитку сили та форми сідничних м'язів.", equipment: "bench", motion: "hip_thrust_motion" },
+      glute_kickback: { name: "Відведення ноги назад у тренажері / кросовері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Качає: великий та малий сідничні м'язи.", purpose: "Для чого: прицільно пропрацьовує сідничні м'язи на піковому скороченні.", equipment: "seat", motion: "squat" },
+      abductor: { name: "Відведення ніг у сторони в тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Качає: середній та малий сідничні м'язи.", purpose: "Для чого: зміцнює бічну поверхню сідниць та стабільність таза при ходьбі й бігу.", equipment: "seat", motion: "squat" },
+      lunges: { name: "Випади з гантелями або штангою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Качає: великий, середній і малий сідничні м'язи, квадрицепс, біцепс стегна.", purpose: "Для чого: розвиває баланс, координацію та силу сідниць і ніг по черзі.", equipment: "rack", motion: "squat" },
+
+      plank: { name: "Планка на опорі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)", trains: "Качає: поперечний, прямий і косі м'язи живота.", purpose: "Для чого: зміцнює глибокі м'язи кору та стабілізує корпус.", equipment: "mat", motion: "plank" },
+      crunch: { name: "Скручування на прес", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)", trains: "Качає: прямий м'яз живота та поперечний м'яз.", purpose: "Для чого: формує силу та рельєф передньої стінки живота.", equipment: "mat", motion: "crunch_motion" },
+      leg_raise: { name: "Підйом ніг лежачи / у висі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)", trains: "Качає: прямий м'яз живота (особливо нижню частину) та косі м'язи.", purpose: "Для чого: зміцнює нижній відділ преса та контроль положення таза.", equipment: "mat", motion: "crunch_motion" },
+      twist_crunch: { name: "Скручування з поворотом корпусу", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)", trains: "Качає: косі та прямий м'язи живота.", purpose: "Для чого: тренує ротаційну стабільність та бічні м'язи живота.", equipment: "mat", motion: "crunch_motion" },
+      side_bend: { name: "Бічні нахили з гантелями / у тренажері", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)", trains: "Качає: косі м'язи живота та квадратний м'яз попереку.", purpose: "Для чого: зміцнює бічну лінію корпусу та стабілізацію при нахилах.", equipment: "mat", motion: "plank" },
+
+      calf_stand: { name: "Підйом на носки стоячи", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м’язи)", trains: "Качає: литковий і камбалоподібний м'язи.", purpose: "Для чого: розвиває силу гомілки, амортизацію та об'єм ікр.", equipment: "rack", motion: "calf_motion" },
+      calf_seated: { name: "Підйом на носки сидячи в тренажері", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м’язи)", trains: "Качає: камбалоподібний та литковий м'язи.", purpose: "Для чого: акцентовано пропрацьовує глибокий шар м'язів гомілки при зігнутому коліні.", equipment: "seat", motion: "calf_motion" },
+      calf_leg_press: { name: "Жим носками на платформі тренажера", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м’язи)", trains: "Качає: литковий і камбалоподібний м'язи.", purpose: "Для чого: дозволяє зручно дозувати вагу та повну амплітуду руху стопи.", equipment: "leg_press_machine", motion: "calf_motion" }
     };
 
     const STORAGE_KEYS = {
-      profile: 'gym_app_profile_v7',
-      logs: 'gym_app_logs_v7',
-      plan: 'gym_app_plan_v7'
+      profile: 'gym_app_profile_v9',
+      logs: 'gym_app_logs_v9',
+      plan: 'gym_app_plan_v9'
     };
 
     let profile = safeLoadJSON(STORAGE_KEYS.profile, null);
@@ -1013,6 +890,7 @@
     });
 
     let selectedMuscleGroupId = "chest";
+    let focusedMuscleStatKey = null;
 
     function safeLoadJSON(key, fallback) {
       try {
@@ -1061,6 +939,18 @@
       }
     }
 
+    function reopenOnboarding() {
+      document.getElementById('ob-name').value = profile.name || '';
+      document.getElementById('ob-age').value = profile.age || '';
+      document.getElementById('ob-gender').value = profile.gender || 'Чоловік';
+      document.getElementById('ob-height').value = profile.height || '';
+      document.getElementById('ob-weight').value = profile.weight || '';
+      document.getElementById('ob-goal').value = profile.goal || 'Підтримувати';
+      document.getElementById('ob-freq').value = profile.freq || '3';
+      document.getElementById('main-app').classList.remove('active');
+      document.getElementById('onboarding-screen').classList.add('active');
+    }
+
     function completeOnboarding() {
       const name = document.getElementById('ob-name').value.trim();
       const age = Number(document.getElementById('ob-age').value);
@@ -1081,6 +971,23 @@
       bootstrap();
     }
 
+    function calculateNutritionTargets(p) {
+      // Формула Міффліна — Сан Жеора з поправкою на частоту тренувань і ціль
+      const baseBmr = p.gender === 'Чоловік'
+        ? (10 * p.weight + 6.25 * p.height - 5 * p.age + 5)
+        : (10 * p.weight + 6.25 * p.height - 5 * p.age - 161);
+
+      const freqNum = Number(p.freq || 3);
+      const activityMult = freqNum >= 5 ? 1.55 : (freqNum >= 3 ? 1.45 : 1.35);
+      let kcal = Math.round(baseBmr * activityMult);
+
+      if (p.goal === 'Набрати вагу') kcal += 300;
+      else if (p.goal === 'Скинути вагу') kcal -= 350;
+
+      const proteinGrams = Math.round(p.weight * (p.goal === 'Скинути вагу' ? 1.8 : 1.6));
+      return { kcal, proteinGrams };
+    }
+
     function syncCabinet() {
       if (!profile) return;
       document.getElementById('cab-heading').textContent = `👤 ${profile.name}`;
@@ -1097,12 +1004,18 @@
 
       const meters = profile.height / 100;
       const bmi = meters > 0 ? (profile.weight / (meters * meters)).toFixed(1) : '—';
+      const targets = calculateNutritionTargets(profile);
 
       document.getElementById('cab-stats').innerHTML = `
         <div class="stat-card"><div class="stat-num">${profile.weight} кг</div><div class="stat-cap">Вага • ${profile.gender}</div></div>
         <div class="stat-card"><div class="stat-num">${bmi}</div><div class="stat-cap">ІМТ • ${profile.age} р.</div></div>
-        <div class="stat-card"><div class="stat-num">${profile.height} см</div><div class="stat-cap">Ріст</div></div>
-        <div class="stat-card"><div class="stat-num" style="font-size:13px;">${profile.goal}</div><div class="stat-cap">${profile.freq || 3}x / тиждень</div></div>
+        <div class="stat-card"><div class="stat-num">${targets.kcal} ккал</div><div class="stat-cap">Орієнтир / день</div></div>
+        <div class="stat-card"><div class="stat-num">${targets.proteinGrams} г</div><div class="stat-cap">Білка / день (${profile.goal})</div></div>
+      `;
+
+      document.getElementById('cab-nutrition-tip').innerHTML = `
+        <div class="yellow-pill">💡 Рекомендація під ціль «${profile.goal}»</div>
+        <p class="sub-text">Зріст: <b>${profile.height} см</b> • Графік: <b>${profile.freq || 3}x/тиждень</b>. Слідкуй за прогресом робочої ваги у вкладці «Тренування» та не забувай про відновлення.</p>
       `;
 
       document.getElementById('help-summary').textContent =
@@ -1127,6 +1040,15 @@
       safeSaveJSON(STORAGE_KEYS.profile, profile);
       syncCabinet();
       showToast('Зміни збережено');
+    }
+
+    function resetAllLogsConfirm() {
+      logs = [];
+      safeSaveJSON(STORAGE_KEYS.logs, logs);
+      renderWorkoutLogs();
+      onWorkoutExerciseChange();
+      renderAchievements();
+      showToast('Журнал підходів очищено');
     }
 
     // === 4 ВКЛАДКИ ===
@@ -1195,7 +1117,7 @@
       box.innerHTML = `
         <div class="yellow-pill">${mg.num}. ${mg.title}</div>
         <div class="desc-text"><b>М'язи групи:</b> ${mg.muscles}</div>
-        <div class="sub-text" style="margin-bottom:8px;"><b>Вправи, що качають цю групу:</b></div>
+        <div class="sub-text" style="margin-bottom:8px;"><b>Вправи, що качають цю групу (${mg.exercises.length}):</b></div>
         ${exButtonsHtml}
       `;
     }
@@ -1209,7 +1131,7 @@
       renderSelectedMuscleGroup();
     }
 
-    // === СЕЛЕКТИ ТА ОПИС ===
+    // === СЕЛЕКТИ ТА ПІДКАЗКИ ===
     function initSelects() {
       const html = Object.keys(EXERCISES)
         .map(id => `<option value="${id}">${EXERCISES[id].name}</option>`)
@@ -1281,11 +1203,16 @@
         .filter(l => l.id === id && l.date === today)
         .reduce((sum, l) => sum + Number(l.sets || 1), 0);
 
+      const prevForEx = logs.find(l => l.id === id);
+      const lastHint = prevForEx
+        ? `Останній запис: <b>${prevForEx.weight} кг × ${prevForEx.reps} повт.</b>`
+        : `Ще немає записів для цієї вправи — задай стартову вагу.`;
+
       document.getElementById('today-sets-chip').textContent = `Підходів: ${doneSets}/${targetSets}`;
       document.getElementById('workout-ex-meta').innerHTML = `
         <div class="yellow-pill">🟡 ${ex.muscleLabel}</div>
         <div style="font-size:15px; font-weight:700; margin-bottom:4px;">${ex.name}</div>
-        <div class="sub-text">План: <b>${targetSets} підходи × ${targetReps}</b> • ${ex.trains}</div>
+        <div class="sub-text">План: <b>${targetSets} підходи × ${targetReps}</b> • ${lastHint}</div>
       `;
 
       setViewerExercise('workout', id);
@@ -1317,7 +1244,8 @@
 
       safeSaveJSON(STORAGE_KEYS.logs, logs);
       document.getElementById('w-reps').value = '';
-      showToast('Підхід записано');
+      showToast('Підхід записано • Таймер відпочинку 90с');
+      startRestTimer(90);
       renderWorkoutLogs();
       onWorkoutExerciseChange();
       renderAchievements();
@@ -1333,6 +1261,9 @@
 
     function renderWorkoutLogs() {
       const box = document.getElementById('workout-logs');
+      const totalVolume = logs.reduce((acc, item) => acc + (Number(item.sets || 1) * Number(item.weight || 0) * Number(item.reps || 0)), 0);
+      document.getElementById('total-volume-label').textContent = `Об'єм: ${Math.round(totalVolume)} кг`;
+
       if (!logs.length) {
         box.innerHTML = '<p class="sub-text">Ще немає записаних підходів.</p>';
         return;
@@ -1348,6 +1279,68 @@
       `).join('');
     }
 
+    // === ТАЙМЕР ВІДПОЧИНКУ ===
+    let restSeconds = 90;
+    let restInterval = null;
+    let restRunning = false;
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateClockUI() {
+      const clock = document.getElementById('rest-clock');
+      if (!clock) return;
+      clock.textContent = formatClock(restSeconds);
+      clock.classList.toggle('running', restRunning);
+      const pauseBtn = document.getElementById('pause-timer-btn');
+      if (pauseBtn) pauseBtn.textContent = restRunning ? 'Пауза' : 'Старт';
+    }
+
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      restSeconds = seconds;
+      restRunning = true;
+      updateClockUI();
+
+      restInterval = setInterval(() => {
+        if (!restRunning) return;
+        restSeconds -= 1;
+        if (restSeconds <= 0) {
+          restSeconds = 0;
+          restRunning = false;
+          clearInterval(restInterval);
+          updateClockUI();
+          showToast('Час відпочинку вийшов — до наступного підходу!');
+          return;
+        }
+        updateClockUI();
+      }, 1000);
+    }
+
+    function togglePauseRestTimer() {
+      if (restSeconds <= 0) {
+        startRestTimer(90);
+        return;
+      }
+      if (!restInterval && !restRunning) {
+        startRestTimer(restSeconds);
+        return;
+      }
+      restRunning = !restRunning;
+      updateClockUI();
+    }
+
+    function resetRestTimer() {
+      clearInterval(restInterval);
+      restInterval = null;
+      restRunning = false;
+      restSeconds = 90;
+      updateClockUI();
+    }
+
     // === ДОСЯГНЕННЯ ТА СИЛУЕТ М'ЯЗІВ ===
     function toggleAchievements() {
       const panel = document.getElementById('ach-panel');
@@ -1357,6 +1350,11 @@
       btn.classList.toggle('open', open);
       chev.textContent = open ? '▲' : '▼';
       if (open) renderAchievements();
+    }
+
+    function focusMuscleRow(groupKey) {
+      focusedMuscleStatKey = groupKey;
+      renderAchievements();
     }
 
     function renderAchievements() {
@@ -1371,10 +1369,17 @@
         { key: 'calves', label: '8. Ікри', parts: ['sil-calves-l', 'sil-calves-r'] }
       ];
 
+      let noteText = "Натисни на м'яз на силуеті або в списку для деталей.";
+
       const listHtml = groups.map(g => {
         const gLogs = logs.filter(l => l.muscleGroup === g.key);
         let color = '#ffd600';
         let text = 'Без змін';
+        let maxW = 0;
+
+        if (gLogs.length > 0) {
+          maxW = Math.max(...gLogs.map(x => Number(x.weight) || 0));
+        }
 
         if (gLogs.length >= 2) {
           const curr = Number(gLogs[0].weight);
@@ -1399,8 +1404,13 @@
           if (node) node.setAttribute('fill', color);
         });
 
+        const isSel = focusedMuscleStatKey === g.key;
+        if (isSel) {
+          noteText = `<b>${g.label}:</b> статус «${text}» • Макс. вага в журналі: <b>${maxW} кг</b> (${gLogs.length} записів).`;
+        }
+
         return `
-          <div class="muscle-row">
+          <div class="muscle-row ${isSel ? 'selected' : ''}" onclick="focusMuscleRow('${g.key}')">
             <span>${g.label}</span>
             <span style="color:${color}; font-weight:700;">${text}</span>
           </div>
@@ -1408,9 +1418,10 @@
       }).join('');
 
       document.getElementById('muscle-progress-list').innerHTML = listHtml;
+      document.getElementById('selected-muscle-note').innerHTML = noteText;
     }
 
-    // === ПЛАН (СКЛАСТИ ПЛАН + ДОПОМОГА З ПЛАНОМ) ===
+    // === ПЛАН ===
     function setPlanMode(mode) {
       const isCustom = mode === 'custom';
       document.getElementById('mode-custom').classList.toggle('active', isCustom);
@@ -1473,6 +1484,8 @@
       return JSON.parse(clean.slice(start, end + 1));
     }
 
+    let lastSuggestedPlan = null;
+
     async function generateHelpPlan() {
       const days = document.getElementById('help-days').value;
       const out = document.getElementById('help-output');
@@ -1482,7 +1495,7 @@
         return;
       }
 
-      out.innerHTML = '<p class="sub-text">⏳ Складаю план під твої параметри...</p>';
+      out.innerHTML = '<p class="sub-text">⏳ Складаю збалансований план під твої параметри...</p>';
       const ids = Object.keys(EXERCISES).join(', ');
       const prompt = `Склади план тренувань на ${days} дні. Користувач: ${profile.gender}, ${profile.age} р., зріст ${profile.height} см, вага ${profile.weight} кг, ціль: ${profile.goal}, частота: ${days} разів/тиждень. Використовуй ТІЛЬКИ ці ID вправ: [${ids}]. Поверни СТРОГО JSON-масив: [{"day":"День 1","exercises":[{"id":"bench","sets":3,"reps":"10-12"}]}]`;
 
@@ -1498,8 +1511,11 @@
         const data = await res.json();
         const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
         const suggested = extractJSONArray(rawText);
+        lastSuggestedPlan = suggested;
 
-        out.innerHTML = suggested.map(d => `
+        const applyAllBtn = `<button class="btn" onclick="applyEntireSuggestedPlan()">✓ Застосувати весь план у мої дні</button>`;
+
+        out.innerHTML = applyAllBtn + suggested.map(d => `
           <div class="plan-box">
             <h4 style="color:var(--yellow);">${d.day || 'День'}</h4>
             ${(d.exercises || []).map(ex => {
@@ -1511,7 +1527,7 @@
                     <b>${info.name}</b><br>
                     <span class="sub-text">${ex.sets || 3} підходи × ${ex.reps || '12'}</span>
                   </div>
-                  <button class="btn-sm" onclick="addSuggestedToPlan('${d.day || 'День 1'}', '${validId}', ${Number(ex.sets) || 3}, '${ex.reps || '12'}')">+ У план</button>
+                  <button class="btn-ghost" onclick="addSuggestedToPlan('${d.day || 'День 1'}', '${validId}', ${Number(ex.sets) || 3}, '${ex.reps || '12'}')">+ У план</button>
                 </div>
               `;
             }).join('')}
@@ -1522,6 +1538,23 @@
       }
     }
 
+    function applyEntireSuggestedPlan() {
+      if (!Array.isArray(lastSuggestedPlan)) return;
+      const dayKeys = ['День 1', 'День 2', 'День 3', 'День 4'];
+      lastSuggestedPlan.slice(0, 4).forEach((d, idx) => {
+        const key = plan[d.day] ? d.day : dayKeys[idx];
+        plan[key] = (d.exercises || []).map((ex, i) => ({
+          uid: Date.now() + idx * 100 + i,
+          id: EXERCISES[ex.id] ? ex.id : 'bench',
+          sets: Number(ex.sets) || 3,
+          reps: String(ex.reps || '12')
+        }));
+      });
+      safeSaveJSON(STORAGE_KEYS.plan, plan);
+      loadWorkoutDay();
+      showToast('Весь план застосовано до твоїх днів');
+    }
+
     function addSuggestedToPlan(dayLabel, id, sets, reps) {
       const key = plan[dayLabel] ? dayLabel : 'День 1';
       plan[key].push({ uid: Date.now() + Math.random(), id, sets, reps });
@@ -1530,7 +1563,7 @@
       showToast(`Додано у «${key}»`);
     }
 
-    // === НЕЗАЛЕЖНІ 3D-ПЕРЕГЛЯДАЧІ ===
+    // === СТУДІЙНИЙ 3D-СИМУЛЯТОР З ПРЕСЕТАМИ КАМЕРИ ===
     const viewers = {};
     let autoRotate = true;
     let dragState = { active: false, key: null, x: 0, y: 0 };
@@ -1545,25 +1578,28 @@
       scene.background = new THREE.Color(0x040404);
 
       const w = Math.max(240, wrap.clientWidth || 300);
-      const h = Math.max(180, wrap.clientHeight || 230);
+      const h = Math.max(195, wrap.clientHeight || 255);
 
-      const camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
-      camera.position.set(0, 1.45, 4.35);
-      camera.lookAt(0, 1.05, 0);
+      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(1.65, 1.55, 3.85);
+      camera.lookAt(0, 1.0, 0);
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
-      keyLight.position.set(3, 6, 4);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(3.5, 6, 4);
       scene.add(keyLight);
-      const rimLight = new THREE.PointLight(0xff1e1e, 1.25, 10);
-      rimLight.position.set(-2.5, 2, -2);
+      const fillLight = new THREE.DirectionalLight(0xdddddd, 0.45);
+      fillLight.position.set(-3, 3, -3);
+      scene.add(fillLight);
+      const rimLight = new THREE.PointLight(0xff1e1e, 1.35, 10);
+      rimLight.position.set(-2.2, 2.2, -1.8);
       scene.add(rimLight);
 
-      const grid = new THREE.GridHelper(6, 12, 0xff1e1e, 0x202020);
+      const grid = new THREE.GridHelper(6, 14, 0xff1e1e, 0x1d1d1d);
       scene.add(grid);
 
       const root = new THREE.Group();
@@ -1580,12 +1616,34 @@
         camera,
         renderer,
         root,
-        rotY: 0.48,
-        rotX: 0.18,
+        rotY: 0.55,
+        rotX: 0.14,
         motion: 'bench_press',
-        athlete: null,
-        moving: null
+        rig: null
       };
+    }
+
+    function setCameraPreset(key, preset) {
+      const v = viewers[key];
+      if (!v) return;
+      if (preset === 'iso') {
+        v.camera.position.set(1.65, 1.55, 3.85);
+        v.rotY = 0.55;
+        v.rotX = 0.14;
+      } else if (preset === 'front') {
+        v.camera.position.set(0, 1.35, 4.1);
+        v.rotY = 0;
+        v.rotX = 0.05;
+      } else if (preset === 'side') {
+        v.camera.position.set(4.1, 1.35, 0);
+        v.rotY = Math.PI / 2;
+        v.rotX = 0.05;
+      } else if (preset === 'top') {
+        v.camera.position.set(0, 4.3, 1.1);
+        v.rotY = 0;
+        v.rotX = 0.65;
+      }
+      v.camera.lookAt(0, 1.0, 0);
     }
 
     function disposeGroup(group) {
@@ -1599,6 +1657,33 @@
       });
     }
 
+    function makeLimbSegment(len, rTop, rBot, mat) {
+      const g = new THREE.Group();
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), mat);
+      cyl.position.y = -len / 2;
+      const joint = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.08, 12, 12), mat);
+      g.add(cyl, joint);
+      return g;
+    }
+
+    function buildBarbellMesh(bodyMat, redMat, width = 1.75) {
+      const barGroup = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, width, 12), bodyMat);
+      shaft.rotation.z = Math.PI / 2;
+      barGroup.add(shaft);
+
+      [-0.68, 0.68].forEach(xPos => {
+        const plateOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.055, 20), redMat);
+        plateOuter.rotation.z = Math.PI / 2;
+        plateOuter.position.x = xPos;
+        const plateInner = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.065, 18), bodyMat);
+        plateInner.rotation.z = Math.PI / 2;
+        plateInner.position.x = xPos * 0.88;
+        barGroup.add(plateOuter, plateInner);
+      });
+      return barGroup;
+    }
+
     function buildExerciseRig(viewer, id) {
       if (!viewer) return;
       while (viewer.root.children.length > 0) {
@@ -1610,125 +1695,256 @@
       const ex = EXERCISES[id] || EXERCISES.bench;
       viewer.motion = ex.motion;
 
-      const athlete = new THREE.Group();
-      const machine = new THREE.Group();
-      const moving = new THREE.Group();
-
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e2e2, roughness: 0.5 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x242424, roughness: 0.6 });
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, roughness: 0.4 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.45 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.65 });
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, roughness: 0.38 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x9e9e9e, metalness: 0.4, roughness: 0.35 });
       const yellowMat = new THREE.MeshStandardMaterial({
         color: 0xffd600,
-        emissive: 0x997a00,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
+        emissive: 0xb38f00,
+        emissiveIntensity: 0.58,
+        roughness: 0.26
       });
 
-      const zoneMat = zone => (ex.muscleGroup === zone ? yellowMat : bodyMat);
+      const zoneMat = z => (ex.muscleGroup === z ? yellowMat : skinMat);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), bodyMat);
-      head.position.set(0, 1.65, 0);
-      athlete.add(head);
+      const rootBody = new THREE.Group();
+      rootBody.position.set(0, 0.92, 0);
 
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.28), zoneMat('chest'));
-      chest.position.set(0, 1.32, 0);
-      athlete.add(chest);
+      const pelvis = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.2, 0.25),
+        ex.muscleGroup === 'glutes' ? yellowMat : zoneMat('core')
+      );
+      rootBody.add(pelvis);
 
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.05), zoneMat('back'));
-      back.position.set(0, 1.32, -0.145);
-      athlete.add(back);
+      const spinePivot = new THREE.Group();
+      spinePivot.position.set(0, 0.1, 0);
+      rootBody.add(spinePivot);
 
-      const core = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.24), zoneMat('core'));
-      core.position.set(0, 1.02, 0);
-      athlete.add(core);
+      const absBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.23), zoneMat('core'));
+      absBox.position.set(0, 0.12, 0);
+      spinePivot.add(absBox);
 
-      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), zoneMat('shoulders'));
-      shL.position.set(-0.35, 1.44, 0);
-      const shR = shL.clone();
-      shR.position.set(0.35, 1.44, 0);
-      athlete.add(shL, shR);
+      const chestBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.32, 0.27), zoneMat('chest'));
+      chestBox.position.set(0, 0.38, 0.01);
+      spinePivot.add(chestBox);
 
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.52, 12), zoneMat('arms'));
-      armL.position.set(-0.36, 1.16, 0.08);
-      armL.rotation.x = -0.25;
-      const armR = armL.clone();
-      armR.position.set(0.36, 1.16, 0.08);
-      athlete.add(armL, armR);
+      const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.3, 0.05), zoneMat('back'));
+      backPlate.position.set(0, 0.38, -0.14);
+      spinePivot.add(backPlate);
 
-      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.55, 14), zoneMat('legs'));
-      legL.position.set(-0.16, 0.62, 0);
-      const legR = legL.clone();
-      legR.position.set(0.16, 0.62, 0);
-      athlete.add(legL, legR);
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.57, 0.02);
+      spinePivot.add(headPivot);
 
-      const calfL = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.34, 12), zoneMat('calves'));
-      calfL.position.set(-0.16, 0.18, 0);
-      const calfR = calfL.clone();
-      calfR.position.set(0.16, 0.18, 0);
-      athlete.add(calfL, calfR);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 12), skinMat);
+      neck.position.y = 0.04;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), skinMat);
+      head.position.y = 0.18;
+      headPivot.add(neck, head);
 
-      if (ex.equipment === 'bench') {
-        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 1.6), darkMat);
-        pad.position.set(0, 0.5, 0);
-        const f1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.5, 0.08), redMat);
-        f1.position.set(0, 0.25, 0.6);
-        const f2 = f1.clone();
-        f2.position.set(0, 0.25, -0.6);
-        machine.add(pad, f1, f2);
+      const shLPivot = new THREE.Group();
+      shLPivot.position.set(-0.34, 0.48, 0);
+      const shCapL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), zoneMat('shoulders'));
+      shLPivot.add(shCapL);
+      const upperArmL = makeLimbSegment(0.29, 0.068, 0.058, zoneMat('arms'));
+      shLPivot.add(upperArmL);
+      const elbowLPivot = new THREE.Group();
+      elbowLPivot.position.set(0, -0.29, 0);
+      const foreArmL = makeLimbSegment(0.27, 0.055, 0.045, zoneMat('arms'));
+      elbowLPivot.add(foreArmL);
+      shLPivot.add(elbowLPivot);
+      spinePivot.add(shLPivot);
 
-        athlete.rotation.x = -Math.PI / 2;
-        athlete.position.set(0, 0.66, 1.25);
+      const shRPivot = new THREE.Group();
+      shRPivot.position.set(0.34, 0.48, 0);
+      const shCapR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), zoneMat('shoulders'));
+      shRPivot.add(shCapR);
+      const upperArmR = makeLimbSegment(0.29, 0.068, 0.058, zoneMat('arms'));
+      shRPivot.add(upperArmR);
+      const elbowRPivot = new THREE.Group();
+      elbowRPivot.position.set(0, -0.29, 0);
+      const foreArmR = makeLimbSegment(0.27, 0.055, 0.045, zoneMat('arms'));
+      elbowRPivot.add(foreArmR);
+      shRPivot.add(elbowRPivot);
+      spinePivot.add(shRPivot);
 
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), bodyMat);
-        bar.rotation.z = Math.PI / 2;
-        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 18), redMat);
-        p1.rotation.z = Math.PI / 2;
-        p1.position.x = -0.65;
-        const p2 = p1.clone();
-        p2.position.x = 0.65;
-        moving.add(bar, p1, p2);
-        moving.position.set(0, 1.2, 0.12);
+      const hipLPivot = new THREE.Group();
+      hipLPivot.position.set(-0.15, -0.09, 0);
+      const thighL = makeLimbSegment(0.44, 0.095, 0.075, zoneMat('legs'));
+      hipLPivot.add(thighL);
+      const kneeLPivot = new THREE.Group();
+      kneeLPivot.position.set(0, -0.44, 0);
+      const shinL = makeLimbSegment(0.41, 0.068, 0.05, zoneMat('calves'));
+      kneeLPivot.add(shinL);
+      const footL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.24), darkMat);
+      footL.position.set(0, -0.42, 0.06);
+      kneeLPivot.add(footL);
+      hipLPivot.add(kneeLPivot);
+      rootBody.add(hipLPivot);
+
+      const hipRPivot = new THREE.Group();
+      hipRPivot.position.set(0.15, -0.09, 0);
+      const thighR = makeLimbSegment(0.44, 0.095, 0.075, zoneMat('legs'));
+      hipRPivot.add(thighR);
+      const kneeRPivot = new THREE.Group();
+      kneeRPivot.position.set(0, -0.44, 0);
+      const shinR = makeLimbSegment(0.41, 0.068, 0.05, zoneMat('calves'));
+      kneeRPivot.add(shinR);
+      const footR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.24), darkMat);
+      footR.position.set(0, -0.42, 0.06);
+      kneeRPivot.add(footR);
+      hipRPivot.add(kneeRPivot);
+      rootBody.add(hipRPivot);
+
+      const machine = new THREE.Group();
+      const movingProp = new THREE.Group();
+
+      if (ex.equipment === 'bench' || ex.equipment === 'incline_bench') {
+        const tilt = ex.equipment === 'incline_bench' ? -0.35 : 0;
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 1.55), darkMat);
+        pad.position.set(0, 0.48, 0);
+        pad.rotation.x = tilt;
+        const legA = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.08), redMat);
+        legA.position.set(0, 0.24, 0.58);
+        const legB = legA.clone();
+        legB.position.z = -0.58;
+        machine.add(pad, legA, legB);
+
+        if (ex.motion === 'hip_thrust_motion') {
+          rootBody.position.set(0, 0.48, 0.35);
+          spinePivot.rotation.x = -0.35;
+          hipLPivot.rotation.x = -1.25;
+          hipRPivot.rotation.x = -1.25;
+          kneeLPivot.rotation.x = 1.1;
+          kneeRPivot.rotation.x = 1.1;
+
+          const bb = buildBarbellMesh(steelMat, redMat, 1.65);
+          movingProp.add(bb);
+          movingProp.position.set(0, 0.62, 0.48);
+        } else {
+          rootBody.rotation.x = -Math.PI / 2 + tilt * 0.5;
+          rootBody.position.set(0, 0.63, 0.42);
+          hipLPivot.rotation.x = 1.15;
+          hipRPivot.rotation.x = 1.15;
+          kneeLPivot.rotation.x = -1.2;
+          kneeRPivot.rotation.x = -1.2;
+
+          if (ex.motion === 'bench_press' || ex.motion === 'tricep_ext') {
+            const bb = buildBarbellMesh(steelMat, redMat, 1.72);
+            movingProp.add(bb);
+            movingProp.position.set(0, 1.12, -0.35);
+          } else {
+            const dbL = buildBarbellMesh(steelMat, redMat, 0.34);
+            dbL.position.set(-0.36, 0, 0);
+            const dbR = buildBarbellMesh(steelMat, redMat, 0.34);
+            dbR.position.set(0.36, 0, 0);
+            movingProp.add(dbL, dbR);
+            movingProp.position.set(0, 1.08, -0.32);
+          }
+        }
       } else if (ex.equipment === 'lat_machine') {
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.3, 0.16), darkMat);
-        tower.position.set(0, 1.15, -0.55);
-        const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.65), redMat);
-        topArm.position.set(0, 2.22, -0.25);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), darkMat);
-        seat.position.set(0, 0.55, 0.05);
-        machine.add(tower, topArm, seat);
-        athlete.position.set(0, 0.1, 0.05);
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.35, 0.14), darkMat);
+        tower.position.set(0, 1.17, -0.55);
+        const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.68), redMat);
+        topArm.position.set(0, 2.26, -0.22);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.52), darkMat);
+        seat.position.set(0, 0.52, 0.05);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 0.1), darkMat);
+        post.position.set(0, 0.26, 0.05);
+        machine.add(tower, topArm, seat, post);
 
-        const latBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 10), redMat);
-        latBar.rotation.z = Math.PI / 2;
-        moving.add(latBar);
-        moving.position.set(0, 1.95, 0.15);
-      } else if (ex.equipment === 'rack') {
-        const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.08), redMat);
-        r1.position.set(-0.7, 1.05, -0.35);
-        const r2 = r1.clone();
-        r2.position.set(0.7, 1.05, -0.35);
-        machine.add(r1, r2);
-        athlete.position.set(0, 0, 0);
+        rootBody.position.set(0, 0.62, 0.05);
+        hipLPivot.rotation.x = -Math.PI / 2;
+        hipRPivot.rotation.x = -Math.PI / 2;
+        kneeLPivot.rotation.x = Math.PI / 2;
+        kneeRPivot.rotation.x = Math.PI / 2;
 
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12), bodyMat);
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 10), redMat);
         bar.rotation.z = Math.PI / 2;
-        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 18), redMat);
-        p1.rotation.z = Math.PI / 2;
-        p1.position.x = -0.65;
-        const p2 = p1.clone();
-        p2.position.x = 0.65;
-        moving.add(bar, p1, p2);
-        moving.position.set(0, 1.5, 0);
+        movingProp.add(bar);
+        movingProp.position.set(0, 1.9, 0.18);
+      } else if (ex.equipment === 'rack') {
+        const pL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.15, 0.08), redMat);
+        pL.position.set(-0.74, 1.07, -0.35);
+        const pR = pL.clone();
+        pR.position.x = 0.74;
+        machine.add(pL, pR);
+
+        if (ex.motion === 'bent_row' || ex.motion === 'rdl_motion') {
+          spinePivot.rotation.x = 0.72;
+          const bb = buildBarbellMesh(steelMat, redMat, 1.68);
+          movingProp.add(bb);
+          movingProp.position.set(0, 0.72, 0.25);
+        } else {
+          const bb = buildBarbellMesh(steelMat, redMat, 1.72);
+          movingProp.add(bb);
+          movingProp.position.set(0, 1.48, 0.06);
+        }
+      } else if (ex.equipment === 'leg_press_machine') {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 1.5), darkMat);
+        frame.position.set(0, 0.45, 0);
+        const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.7, 0.1), darkMat);
+        backRest.position.set(0, 0.78, -0.45);
+        backRest.rotation.x = -0.35;
+        machine.add(frame, backRest);
+
+        rootBody.position.set(0, 0.58, -0.15);
+        rootBody.rotation.x = -0.45;
+        hipLPivot.rotation.x = -0.85;
+        hipRPivot.rotation.x = -0.85;
+        kneeLPivot.rotation.x = 1.25;
+        kneeRPivot.rotation.x = 1.25;
+
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.54, 0.08), redMat);
+        plate.position.set(0, 0.95, 0.85);
+        plate.rotation.x = -0.45;
+        movingProp.add(plate);
+      } else if (ex.equipment === 'mat') {
+        const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 1.85), darkMat);
+        matMesh.position.set(0, 0.02, 0);
+        machine.add(matMesh);
+
+        if (ex.motion === 'plank') {
+          rootBody.rotation.x = -Math.PI / 2;
+          rootBody.position.set(0, 0.34, 0.25);
+          shLPivot.rotation.x = 0.9;
+          shRPivot.rotation.x = 0.9;
+          elbowLPivot.rotation.x = -1.3;
+          elbowRPivot.rotation.x = -1.3;
+        } else {
+          rootBody.rotation.x = -Math.PI / 2;
+          rootBody.position.set(0, 0.16, 0.25);
+          hipLPivot.rotation.x = 1.1;
+          hipRPivot.rotation.x = 1.1;
+          kneeLPivot.rotation.x = -1.2;
+          kneeRPivot.rotation.x = -1.2;
+        }
       } else {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.7), darkMat);
-        base.position.set(0, 0.03, 0);
-        machine.add(base);
-        athlete.position.set(0, 0.05, 0);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.56), darkMat);
+        seat.position.set(0, 0.52, 0);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 0.1), darkMat);
+        leg.position.set(0, 0.26, 0);
+        machine.add(seat, leg);
+
+        rootBody.position.set(0, 0.62, 0);
+        hipLPivot.rotation.x = -Math.PI / 2;
+        hipRPivot.rotation.x = -Math.PI / 2;
+        kneeLPivot.rotation.x = Math.PI / 2;
+        kneeRPivot.rotation.x = Math.PI / 2;
+
+        const dbL = buildBarbellMesh(steelMat, redMat, 0.32);
+        const dbR = buildBarbellMesh(steelMat, redMat, 0.32);
+        movingProp.add(dbL, dbR);
+        movingProp.position.set(0, 1.25, 0.25);
       }
 
-      viewer.athlete = athlete;
-      viewer.moving = moving;
-      viewer.root.add(machine, athlete, moving);
+      viewer.rig = {
+        rootBody, spinePivot, headPivot, shLPivot, shRPivot,
+        elbowLPivot, elbowRPivot, hipLPivot, hipRPivot, kneeLPivot, kneeRPivot, movingProp
+      };
+
+      viewer.root.add(machine, rootBody, movingProp);
     }
 
     function init3DViewers() {
@@ -1772,7 +1988,7 @@
       const v = viewers[key];
       if (!v || !v.wrap || !v.renderer) return;
       const w = Math.max(240, v.wrap.clientWidth || 300);
-      const h = Math.max(180, v.wrap.clientHeight || 230);
+      const h = Math.max(195, v.wrap.clientHeight || 255);
       v.camera.aspect = w / h;
       v.camera.updateProjectionMatrix();
       v.renderer.setSize(w, h);
@@ -1788,28 +2004,99 @@
     }
 
     function updateViewerMotion(v, t) {
-      if (!v || !v.athlete) return;
-      const w = (Math.sin(t) + 1) * 0.5;
-      if (v.motion === 'bench_press' && v.moving) {
-        v.moving.position.y = 0.92 + w * 0.42;
+      if (!v || !v.rig) return;
+      const r = v.rig;
+      const s = (Math.sin(t) + 1) * 0.5;
+
+      if (v.motion === 'bench_press' || v.motion === 'db_press') {
+        r.shLPivot.rotation.x = -0.35 - s * 0.45;
+        r.shRPivot.rotation.x = -0.35 - s * 0.45;
+        r.elbowLPivot.rotation.x = -1.35 + s * 1.15;
+        r.elbowRPivot.rotation.x = -1.35 + s * 1.15;
+        if (r.movingProp) r.movingProp.position.y = 0.88 + s * 0.36;
+      } else if (v.motion === 'fly_motion') {
+        r.shLPivot.rotation.z = -0.75 + s * 0.65;
+        r.shRPivot.rotation.z = 0.75 - s * 0.65;
+        r.elbowLPivot.rotation.x = -0.35;
+        r.elbowRPivot.rotation.x = -0.35;
       } else if (v.motion === 'squat') {
-        const drop = w * 0.35;
-        v.athlete.position.y = -drop;
-        if (v.moving) v.moving.position.y = 1.5 - drop;
-      } else if (v.motion === 'lat_pull' && v.moving) {
-        v.moving.position.y = 1.98 - w * 0.52;
+        const squatPhase = s;
+        r.rootBody.position.y = 0.92 - squatPhase * 0.34;
+        r.spinePivot.rotation.x = squatPhase * 0.35;
+        r.hipLPivot.rotation.x = -squatPhase * 1.15;
+        r.hipRPivot.rotation.x = -squatPhase * 1.15;
+        r.kneeLPivot.rotation.x = squatPhase * 1.45;
+        r.kneeRPivot.rotation.x = squatPhase * 1.45;
+        if (r.movingProp) r.movingProp.position.y = 1.48 - squatPhase * 0.34;
+      } else if (v.motion === 'lat_pull') {
+        r.shLPivot.rotation.x = -2.4 + s * 1.65;
+        r.shRPivot.rotation.x = -2.4 + s * 1.65;
+        r.elbowLPivot.rotation.x = -0.15 - s * 1.1;
+        r.elbowRPivot.rotation.x = -0.15 - s * 1.1;
+        if (r.movingProp) r.movingProp.position.y = 1.95 - s * 0.58;
+      } else if (v.motion === 'row_pull' || v.motion === 'bent_row') {
+        r.shLPivot.rotation.x = -0.75 + s * 0.85;
+        r.shRPivot.rotation.x = -0.75 + s * 0.85;
+        r.elbowLPivot.rotation.x = -0.2 - s * 1.1;
+        r.elbowRPivot.rotation.x = -0.2 - s * 1.1;
       } else if (v.motion === 'shoulder_press') {
-        v.athlete.position.y = 0.05 + w * 0.06;
+        r.shLPivot.rotation.x = -0.5 - s * 2.1;
+        r.shRPivot.rotation.x = -0.5 - s * 2.1;
+        r.elbowLPivot.rotation.x = -1.45 + s * 1.25;
+        r.elbowRPivot.rotation.x = -1.45 + s * 1.25;
+      } else if (v.motion === 'lat_raise_motion') {
+        r.shLPivot.rotation.z = -0.15 - s * 1.25;
+        r.shRPivot.rotation.z = 0.15 + s * 1.25;
       } else if (v.motion === 'bicep_curl') {
-        v.athlete.rotation.z = Math.sin(t) * 0.06;
+        r.shLPivot.rotation.x = -0.15;
+        r.shRPivot.rotation.x = -0.15;
+        r.elbowLPivot.rotation.x = -0.15 - s * 1.75;
+        r.elbowRPivot.rotation.x = -0.15 - s * 1.75;
+      } else if (v.motion === 'tricep_ext') {
+        r.shLPivot.rotation.x = -2.2;
+        r.shRPivot.rotation.x = -2.2;
+        r.elbowLPivot.rotation.x = -1.5 + s * 1.3;
+        r.elbowRPivot.rotation.x = -1.5 + s * 1.3;
+      } else if (v.motion === 'hip_thrust_motion') {
+        r.rootBody.position.y = 0.42 + s * 0.24;
+        r.hipLPivot.rotation.x = -1.35 + s * 1.1;
+        r.hipRPivot.rotation.x = -1.35 + s * 1.1;
+        r.kneeLPivot.rotation.x = 1.2 - s * 0.65;
+        r.kneeRPivot.rotation.x = 1.2 - s * 0.65;
+      } else if (v.motion === 'rdl_motion' || v.motion === 'hyperext_motion') {
+        r.spinePivot.rotation.x = 0.85 - s * 0.75;
+        r.hipLPivot.rotation.x = -0.75 + s * 0.65;
+        r.hipRPivot.rotation.x = -0.75 + s * 0.65;
+      } else if (v.motion === 'crunch_motion') {
+        r.spinePivot.rotation.x = -0.1 - s * 0.55;
+        r.headPivot.rotation.x = -0.2 - s * 0.35;
+      } else if (v.motion === 'calf_motion') {
+        r.rootBody.position.y = 0.92 + s * 0.08;
+        r.kneeLPivot.rotation.x = -s * 0.18;
+        r.kneeRPivot.rotation.x = -s * 0.18;
+      } else if (v.motion === 'dips') {
+        r.rootBody.position.y = 0.92 - s * 0.25;
+        r.elbowLPivot.rotation.x = -s * 1.1;
+        r.elbowRPivot.rotation.x = -s * 1.1;
+      } else if (v.motion === 'shrug_motion') {
+        r.shLPivot.position.y = 0.48 + s * 0.08;
+        r.shRPivot.position.y = 0.48 + s * 0.08;
+      } else if (v.motion === 'leg_press_motion') {
+        r.hipLPivot.rotation.x = -0.95 + s * 0.65;
+        r.hipRPivot.rotation.x = -0.95 + s * 0.65;
+        r.kneeLPivot.rotation.x = 1.35 - s * 1.05;
+        r.kneeRPivot.rotation.x = 1.35 - s * 1.05;
+      } else if (v.motion === 'leg_curl_motion') {
+        r.kneeLPivot.rotation.x = -s * 1.45;
+        r.kneeRPivot.rotation.x = -s * 1.45;
       } else if (v.motion === 'plank') {
-        v.athlete.position.y = 0.05 + w * 0.04;
+        r.rootBody.position.y = 0.34 + Math.sin(t * 1.5) * 0.015;
       }
     }
 
     function render3DFrame() {
       requestAnimationFrame(render3DFrame);
-      const t = performance.now() * 0.003;
+      const t = performance.now() * 0.0032;
 
       const activeViewerKey = currentTab === 'exercises' ? 'catalog' : (currentTab === 'workout' ? 'workout' : null);
       if (!activeViewerKey) return;
@@ -1818,15 +2105,16 @@
       if (!v) return;
 
       if (autoRotate && !(dragState.active && dragState.key === activeViewerKey)) {
-        v.rotY += 0.008;
+        v.rotY += 0.007;
       }
       v.root.rotation.y = v.rotY;
-      v.root.rotation.x = v.rotX * 0.35;
+      v.root.rotation.x = v.rotX * 0.3;
 
       updateViewerMotion(v, t);
       v.renderer.render(v.scene, v.camera);
     }
 
+    updateClockUI();
     bootstrap();
   </script>
 </body>

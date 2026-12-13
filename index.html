@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gym Tracker & AI Coach</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #121212);
+      --card: var(--tg-theme-secondary-bg-color, #1e1e1e);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #9e9e9e);
+      --btn: var(--tg-theme-button-color, #2ea6ff);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background-color: var(--card);
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    h3 { margin: 0 0 12px 0; font-size: 17px; }
+    select, input, button.primary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    select, input {
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    button.primary {
+      background-color: var(--btn);
+      color: var(--btn-text);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .anim-box {
+      margin-top: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .muscle-badge {
+      display: inline-block;
+      background: rgba(46, 166, 255, 0.15);
+      color: #2ea6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .tip-text {
+      font-size: 13px;
+      color: var(--hint);
+      margin: 8px 0 0 0;
+      line-height: 1.4;
+    }
+    .log-item {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .del-btn {
+      background: rgba(255, 82, 82, 0.15);
+      color: #ff5252;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .ai-day {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .ai-ex-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 14px;
+    }
+    .ai-ex-row:last-child { border-bottom: none; }
+    .try-btn {
+      background: rgba(46, 166, 255, 0.2);
+      color: #2ea6ff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes animBench { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(20px); } }
+    @keyframes animSquat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(22px); } }
+    @keyframes animCurl  { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-65deg); } }
+    @keyframes animPull  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(24px); } }
+    @keyframes animPress { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+    @keyframes animPlank { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .svg-bench { animation: animBench 2s ease-in-out infinite; }
+    .svg-squat { animation: animSquat 2.2s ease-in-out infinite; }
+    .svg-curl  { transform-origin: 65px 55px; animation: animCurl 1.8s ease-in-out infinite; }
+    .svg-pull  { animation: animPull 2s ease-in-out infinite; }
+    .svg-press { animation: animPress 2s ease-in-out infinite; }
+    .svg-plank { animation: animPlank 1.5s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('workout', this)">🏋️ Тренування</button>
+    <button class="tab-btn" onclick="switchTab('ai', this)">🤖 AI-Тренер</button>
+  </div>
+
+  <div id="tab-workout" class="section active">
+    <div class="card">
+      <h3>Вибір вправи та запис підходу</h3>
+      <select id="exercise-select" onchange="renderExercisePreview()"></select>
+
+      <div class="anim-box" id="anim-preview"></div>
+
+      <div style="display: flex; gap: 8px; margin-top: 4px;">
+        <input type="number" id="weight" placeholder="Вага (кг)" inputmode="decimal">
+        <input type="number" id="reps" placeholder="Повторення" inputmode="numeric">
+      </div>
+      <button class="primary" onclick="saveSet()">+ Записати підхід</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Журнал підходів</h3>
+        <span id="set-counter" style="font-size:13px; color:var(--hint);">Всього: 0</span>
+      </div>
+      <div id="logs-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-ai" class="section">
+    <div class="card">
+      <h3>Персональна програма від ШІ</h3>
+      <p style="font-size:13px; color:var(--hint); margin-top:0;">
+        Обери свою ціль, і ШІ складе програму з вправ, для яких у додатку є анімована техніка.
+      </p>
+      <select id="ai-goal">
+        <option value="набір м'язової маси">Ціль: Набір м'язової маси</option>
+        <option value="схуднення та рельєф">Ціль: Схуднення та рельєф</option>
+        <option value="загальна фізична підготовка для новачка">Ціль: Перші кроки в залі (тонус)</option>
+      </select>
+      <select id="ai-days">
+        <option value="2">2 тренування на тиждень</option>
+        <option value="3" selected>3 тренування на тиждень</option>
+      </select>
+      <button class="primary" onclick="generateAIProgram()">✨ Скласти програму тренувань</button>
+      <div id="ai-output" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    // ВСТАВ СЮДИ СВІЙ КЛЮЧ З GOOGLE AI STUDIO:
+    const API_KEY = 'ВСТАВ_СВІЙ_GEMINI_API_KEY';
+
+    const EXERCISES = {
+      bench: {
+        name: "Жим штанги лежачи",
+        muscle: "Груди • Трицепс",
+        tip: "Зведи лопатки, стопи щільно на підлозі. Опускай штангу до середини грудей, витискай на видиху.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <rect x="30" y="72" width="80" height="7" rx="3" fill="#555"/>
+          <line x1="45" y1="79" x2="45" y2="95" stroke="#555" stroke-width="4"/>
+          <line x1="95" y1="79" x2="95" y2="95" stroke="#555" stroke-width="4"/>
+          <circle cx="42" cy="63" r="6" fill="#2ea6ff"/>
+          <rect x="50" y="61" width="45" height="8" rx="4" fill="#2ea6ff"/>
+          <g class="svg-bench">
+            <line x1="20" y1="30" x2="120" y2="30" stroke="#fff" stroke-width="3"/>
+            <rect x="16" y="20" width="6" height="20" rx="2" fill="#ff5252"/>
+            <rect x="118" y="20" width="6" height="20" rx="2" fill="#ff5252"/>
+          </g>
+        </svg>`
+      },
+      squat: {
+        name: "Присідання зі штангою",
+        muscle: "Ноги • Сідниці",
+        tip: "Спина пряма, погляд вперед. Відводь таз назад, опускайся до паралелі стегон із підлогою.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <line x1="20" y1="92" x2="120" y2="92" stroke="#555" stroke-width="3"/>
+          <g class="svg-squat">
+            <circle cx="70" cy="22" r="7" fill="#2ea6ff"/>
+            <line x1="40" y1="33" x2="100" y2="33" stroke="#fff" stroke-width="3"/>
+            <rect x="36" y="25" width="5" height="16" fill="#ff5252"/>
+            <rect x="99" y="25" width="5" height="16" fill="#ff5252"/>
+            <rect x="64" y="32" width="12" height="26" rx="5" fill="#2ea6ff"/>
+            <line x1="66" y1="58" x2="58" y2="75" stroke="#2ea6ff" stroke-width="5" stroke-linecap="round"/>
+            <line x1="74" y1="58" x2="82" y2="75" stroke="#2ea6ff" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>`
+      },
+      lat: {
+        name: "Тяга верхнього блоку",
+        muscle: "Спина • Біцепс",
+        tip: "Не сутулься. Тягни рукоять до верхньої частини грудей, зводячи лопатки вниз.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <line x1="70" y1="5" x2="70" y2="25" stroke="#777" stroke-width="2"/>
+          <circle cx="70" cy="52" r="7" fill="#2ea6ff"/>
+          <rect x="63" y="61" width="14" height="28" rx="5" fill="#2ea6ff"/>
+          <g class="svg-pull">
+            <line x1="35" y1="22" x2="105" y2="22" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>`
+      },
+      press: {
+        name: "Жим гантелей сидячи",
+        muscle: "Плечі (Дельти)",
+        tip: "Поперек притиснутий до спинки. Витискай гантелі вгору не до кінця випрямляючи лікті.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <circle cx="70" cy="52" r="7" fill="#2ea6ff"/>
+          <rect x="62" y="61" width="16" height="28" rx="5" fill="#2ea6ff"/>
+          <g class="svg-press">
+            <rect x="42" y="42" width="14" height="6" rx="2" fill="#ff5252"/>
+            <rect x="84" y="42" width="14" height="6" rx="2" fill="#ff5252"/>
+          </g>
+        </svg>`
+      },
+      curl: {
+        name: "Підйом гантелей на біцепс",
+        muscle: "Біцепс",
+        tip: "Лікті притиснуті до тулуба, не розгойдуй корпус під час підйому ваги.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <circle cx="65" cy="24" r="7" fill="#2ea6ff"/>
+          <rect x="59" y="33" width="12" height="36" rx="5" fill="#2ea6ff"/>
+          <line x1="65" y1="38" x2="65" y2="55" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <g class="svg-curl">
+            <line x1="65" y1="55" x2="90" y2="55" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="92" cy="55" r="5" fill="#ff5252"/>
+          </g>
+        </svg>`
+      },
+      plank: {
+        name: "Планка на ліктях",
+        muscle: "Прес • Кор",
+        tip: "Тіло — пряма лінія від голови до п'ят. Напруж прес і сідниці, не прогинай поперек.",
+        svg: `<svg width="140" height="100" viewBox="0 0 140 100">
+          <line x1="15" y1="78" x2="125" y2="78" stroke="#555" stroke-width="3"/>
+          <g class="svg-plank">
+            <circle cx="34" cy="54" r="6" fill="#2ea6ff"/>
+            <line x1="40" y1="56" x2="108" y2="72" stroke="#2ea6ff" stroke-width="7" stroke-linecap="round"/>
+            <line x1="44" y1="58" x2="44" y2="75" stroke="#ff5252" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>`
+      }
+    };
+
+    let logs = JSON.parse(localStorage.getItem('gym_logs_v2') || '[]');
+
+    function initSelect() {
+      const select = document.getElementById('exercise-select');
+      select.innerHTML = Object.keys(EXERCISES).map(id =>
+        `<option value="${id}">${EXERCISES[id].name}</option>`
+      ).join('');
+      renderExercisePreview();
+    }
+
+    function renderExercisePreview() {
+      const id = document.getElementById('exercise-select').value;
+      const ex = EXERCISES[id];
+      document.getElementById('anim-preview').innerHTML = `
+        ${ex.svg}
+        <div><span class="muscle-badge">${ex.muscle}</span></div>
+        <p class="tip-text">💡 ${ex.tip}</p>
+      `;
+    }
+
+    function saveSet() {
+      const id = document.getElementById('exercise-select').value;
+      const weight = document.getElementById('weight').value;
+      const reps = document.getElementById('reps').value;
+
+      if (!weight || !reps) {
+        tg.showAlert('Введи вагу та кількість повторень!');
+        return;
+      }
+
+      const today = new Date().toLocaleDateString();
+      const setNum = logs.filter(l => l.id === id && l.date === today).length + 1;
+
+      logs.unshift({
+        uid: Date.now(),
+        id,
+        name: EXERCISES[id].name,
+        setNum,
+        weight,
+        reps,
+        date: today
+      });
+
+      localStorage.setItem('gym_logs_v2', JSON.stringify(logs));
+      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      document.getElementById('reps').value = '';
+      renderLogs();
+    }
+
+    function deleteLog(uid) {
+      logs = logs.filter(item => item.uid !== uid);
+      localStorage.setItem('gym_logs_v2', JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('logs-list');
+      document.getElementById('set-counter').innerText = `Всього: ${logs.length}`;
+
+      if (logs.length === 0) {
+        container.innerHTML = '<p style="color:var(--hint); font-size:14px;">Записів ще немає. Виконай перший підхід!</p>';
+        return;
+      }
+
+      container.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <div>
+            <b>${item.name}</b> <span style="color:#2ea6ff; font-size:12px;">(Підхід #${item.setNum})</span><br>
+            <span style="color:var(--hint); font-size:13px;">${item.weight} кг × ${item.reps} повт. • ${item.date}</span>
+          </div>
+          <button class="del-btn" onclick="deleteLog(${item.uid})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function selectExerciseFromAI(id) {
+      document.getElementById('exercise-select').value = id;
+      renderExercisePreview();
+      switchTab('workout', document.querySelectorAll('.tab-btn')[0]);
+    }
+
+    async function generateAIProgram() {
+      const goal = document.getElementById('ai-goal').value;
+      const days = document.getElementById('ai-days').value;
+      const output = document.getElementById('ai-output');
+
+      if (API_KEY === 'ВСТАВ_СВІЙ_GEMINI_API_KEY') {
+        output.innerHTML = '<p style="color:#ff5252; font-size:13px;">Спочатку встав свій Gemini API Key у код файлу index.html!</p>';
+        return;
+      }
+
+      output.innerHTML = '<p style="color:var(--hint); font-size:14px;">⏳ ШІ складає персональну програму...</p>';
+
+      const availableIds = Object.keys(EXERCISES).join(', ');
+      const prompt = `Склади програму тренувань для новачка на ${days} дні. Ціль: ${goal}. Використовуй ТІЛЬКИ ці ID вправ: [${availableIds}]. Поверни відповідь СУВОРО у вигляді валідного JSON-масиву без markdown-розмітки, у форматі: [{"day": "День 1: Все тіло", "exercises": [{"id": "squat", "sets": "3", "reps": "12"}]}]`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await res.json();
+        const plan = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        output.innerHTML = plan.map(day => `
+          <div class="ai-day">
+            <strong style="color:#2ea6ff; font-size:15px;">${day.day}</strong>
+            ${day.exercises.map(ex => {
+              const info = EXERCISES[ex.id] || { name: ex.id };
+              return `
+                <div class="ai-ex-row">
+                  <div>
+                    <b>${info.name}</b><br>
+                    <span style="color:var(--hint); font-size:12px;">${ex.sets} підходи × ${ex.reps} повт.</span>
+                  </div>
+                  <button class="try-btn" onclick="selectExerciseFromAI('${ex.id}')">Техніка ▶</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `).join('');
+      } catch (err) {
+        output.innerHTML = '<p style="color:#ff5252; font-size:13px;">Помилка генерації. Перевір API-ключ або інтернет.</p>';
+      }
+    }
+
+    initSelect();
+    renderLogs();
+  </script>
+</body>
+</html>

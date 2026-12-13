@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>APEX 3D — Повний каталог залу, 3D та План</title>
+  <title>APEX 2D — Усі 132 вправи, Анімація та План</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --bg: #000000;
@@ -223,23 +222,23 @@
       background: var(--yellow-soft);
     }
 
-    .viewer-3d {
+    /* 2D Canvas аніматор */
+    .anim-2d-box {
       position: relative;
       width: 100%;
-      height: 255px;
+      height: 215px;
       border: 1px solid var(--red);
       border-radius: 12px;
       overflow: hidden;
       background: #040404;
       margin-top: 10px;
-      touch-action: none;
     }
-    .viewer-3d canvas {
+    .anim-2d-box canvas {
       width: 100%;
       height: 100%;
       display: block;
     }
-    .viewer-tag {
+    .anim-badge {
       position: absolute;
       top: 8px;
       left: 8px;
@@ -247,12 +246,12 @@
       border: 1px solid var(--red);
       color: var(--text);
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 4px 8px;
       border-radius: 6px;
       pointer-events: none;
     }
-    .viewer-btn {
+    .anim-toggle {
       position: absolute;
       top: 8px;
       right: 8px;
@@ -265,25 +264,22 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .cam-bar {
+    .anim-caption {
       position: absolute;
       bottom: 8px;
       left: 8px;
       right: 8px;
-      display: flex;
-      gap: 5px;
-      justify-content: space-between;
-    }
-    .cam-btn {
-      flex: 1;
-      background: rgba(0, 0, 0, 0.85);
-      border: 1px solid var(--red);
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(255, 30, 30, 0.55);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
       color: var(--text);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 5px 4px;
-      border-radius: 6px;
-      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
     }
 
     .info-box {
@@ -542,25 +538,23 @@
     <section id="tab-exercises" class="section">
       <div class="card">
         <h3>Що качати — групи та кардіо</h3>
-        <p class="sub-text">Обери категорію (1–9), щоб побачити м'язи, підгрупи та всі вправи.</p>
+        <p class="sub-text">Обери категорію (1–9), щоб побачити м'язи, підгрупи та всі 132 вправи.</p>
 
         <div class="muscle-groups-grid" id="muscle-group-buttons"></div>
         <div class="mg-detail-box" id="muscle-group-detail"></div>
       </div>
 
       <div class="card">
-        <h3>3D-симулятор техніки</h3>
+        <h3>2D-анімація техніки</h3>
         <select id="ex-catalog-select" onchange="onCatalogExerciseChange()"></select>
 
-        <div class="viewer-3d" id="wrap-catalog-3d">
-          <canvas id="canvas-catalog-3d"></canvas>
-          <div class="viewer-tag">360° огляд • Жовте = цільові м'язи</div>
-          <button class="viewer-btn" id="rot-catalog" onclick="toggleAutoRotate()">Авто: ON</button>
-          <div class="cam-bar">
-            <button class="cam-btn" onclick="setCameraPreset('catalog', 'iso')">Огляд</button>
-            <button class="cam-btn" onclick="setCameraPreset('catalog', 'front')">Фронт</button>
-            <button class="cam-btn" onclick="setCameraPreset('catalog', 'side')">Збоку</button>
-            <button class="cam-btn" onclick="setCameraPreset('catalog', 'top')">Зверху</button>
+        <div class="anim-2d-box" id="wrap-catalog-2d">
+          <canvas id="canvas-catalog-2d"></canvas>
+          <div class="anim-badge">2D АНІМАЦІЯ • ЖОВТЕ = ЦІЛЬ</div>
+          <button class="anim-toggle" id="btn-play-catalog" onclick="toggleAnimPlay()">Пауза</button>
+          <div class="anim-caption">
+            <span id="cap-catalog-phase">Фаза: рух</span>
+            <span style="color:var(--yellow); font-weight:700;" id="cap-catalog-zone">Груди</span>
           </div>
         </div>
 
@@ -624,15 +618,13 @@
 
         <div class="info-box" id="workout-ex-meta"></div>
 
-        <div class="viewer-3d" id="wrap-workout-3d">
-          <canvas id="canvas-workout-3d"></canvas>
-          <div class="viewer-tag">3D тренажер • 360°</div>
-          <button class="viewer-btn" id="rot-workout" onclick="toggleAutoRotate()">Авто: ON</button>
-          <div class="cam-bar">
-            <button class="cam-btn" onclick="setCameraPreset('workout', 'iso')">Огляд</button>
-            <button class="cam-btn" onclick="setCameraPreset('workout', 'front')">Фронт</button>
-            <button class="cam-btn" onclick="setCameraPreset('workout', 'side')">Збоку</button>
-            <button class="cam-btn" onclick="setCameraPreset('workout', 'top')">Зверху</button>
+        <div class="anim-2d-box" id="wrap-workout-2d">
+          <canvas id="canvas-workout-2d"></canvas>
+          <div class="anim-badge">2D АНІМАЦІЯ • ЖОВТЕ = ЦІЛЬ</div>
+          <button class="anim-toggle" id="btn-play-workout" onclick="toggleAnimPlay()">Пауза</button>
+          <div class="anim-caption">
+            <span id="cap-workout-phase">Фаза: рух</span>
+            <span style="color:var(--yellow); font-weight:700;" id="cap-workout-zone">Груди</span>
           </div>
         </div>
 
@@ -886,196 +878,196 @@
     // Усі 132 вправи
     const EXERCISES = {
       // 1. ГРУДИ (17)
-      ch_1: { name: "1. Жим штанги лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, передні дельти, трицепси.", purpose: "Базова вправа для загальної сили та об'єму грудних м'язів.", equipment: "bench_flat", motion: "chest_flat_press" },
-      ch_2: { name: "2. Жим штанги на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного, малий грудний, передня дельта.", purpose: "Акцентовано пропрацьовує верх грудного масиву.", equipment: "bench_inc", motion: "chest_inc_press" },
-      ch_3: { name: "3. Жим штанги на лаві під негативним кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижній відділ великого грудного, малий грудний м'яз, трицепс.", purpose: "Формує нижню лінію грудей і дозволяє працювати з великою вагою.", equipment: "bench_dec", motion: "chest_dec_press" },
-      ch_4: { name: "4. Жим гантелей лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, стабілізатори плеча, трицепс.", purpose: "Глибоке розтягнення грудних м'язів і незалежна робота кожної руки.", equipment: "bench_flat", motion: "chest_db_press" },
-      ch_5: { name: "5. Жим гантелей на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верх грудного м'яза, малий грудний, передня дельта.", purpose: "Наповнює верхню частину грудей і вирівнює асиметрію.", equipment: "bench_inc", motion: "chest_db_press" },
-      ch_6: { name: "6. Жим гантелей на лаві під негативним кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня частина грудних м'язів, малий грудний, трицепс.", purpose: "Комфортне навантаження на низ грудей з повною амплітудою.", equipment: "bench_dec", motion: "chest_db_press" },
-      ch_7: { name: "7. Розведення гантелей лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи в розтягнутій позиції.", purpose: "Ізольоване розтягнення та пропрацювання грудних м'язів.", equipment: "bench_flat", motion: "chest_fly_arms" },
-      ch_8: { name: "8. Розведення гантелей на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхній відділ великого грудного та малий грудний м'яз.", purpose: "Прицільне розтягнення верхньої частини грудей.", equipment: "bench_inc", motion: "chest_fly_arms" },
-      ch_9: { name: "9. Зведення рук у кросовері", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи по всій довжині.", purpose: "Постійний натяг тросів у піковій точці зведення.", equipment: "cable_cross", motion: "cable_mid_fly" },
-      ch_10: { name: "10. Зведення рук у кросовері зверху вниз", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня і середня частини грудних м'язів.", purpose: "Формує нижній контур грудей із плавним опором.", equipment: "cable_cross", motion: "cable_high_to_low" },
-      ch_11: { name: "11. Зведення рук у кросовері знизу вгору", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного та передня дельта.", purpose: "Підтягує і підкреслює верхню ділянку грудних м'язів.", equipment: "cable_cross", motion: "cable_low_to_high" },
-      ch_12: { name: "12. Жим у тренажері на груди", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, передня дельта, трицепс.", purpose: "Безпечний жим по фіксованій траєкторії для силової і багатоповторної роботи.", equipment: "seat", motion: "chest_flat_press" },
-      ch_13: { name: "13. Жим у тренажері під кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного та малий грудний м'яз.", purpose: "Акцентоване навантаження на верх грудей у тренажері.", equipment: "bench_inc", motion: "chest_inc_press" },
-      ch_14: { name: "14. Віджимання від підлоги", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, трицепс, передня дельта, кор.", purpose: "Класична базова вправа з власною вагою для витривалості і тонусу.", equipment: "mat", motion: "pushup_floor" },
-      ch_15: { name: "15. Віджимання на брусах з акцентом на груди", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня і центральна частини грудних м'язів, трицепс, передня дельта.", purpose: "Розвиває силу жиму власної ваги з нахилом корпусу вперед.", equipment: "rack", motion: "dips" },
-      ch_16: { name: "16. Пуловер з гантеллю", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Грудні м'язи, найширші спини, зубчасті м'язи, трицепс.", purpose: "Глибоко розтягує грудну клітку та верхній плечовий пояс.", equipment: "bench_flat", motion: "pullover_arc" },
-      ch_17: { name: "17. Пек-дек (метелик)", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи.", purpose: "Ізольоване зведення м'язів грудей з чіткою піковою напругою.", equipment: "seat", motion: "chest_fly_arms" },
+      ch_1: { name: "1. Жим штанги лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, передні дельти, трицепси.", purpose: "Базова вправа для загальної сили та об'єму грудних м'язів.", anim: "chest_press", angle: 0 },
+      ch_2: { name: "2. Жим штанги на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного, малий грудний, передня дельта.", purpose: "Акцентовано пропрацьовує верх грудного масиву.", anim: "chest_press", angle: -24 },
+      ch_3: { name: "3. Жим штанги на лаві під негативним кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижній відділ великого грудного, малий грудний м'яз, трицепс.", purpose: "Формує нижню лінію грудей і дозволяє працювати з великою вагою.", anim: "chest_press", angle: 18 },
+      ch_4: { name: "4. Жим гантелей лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, стабілізатори плеча, трицепс.", purpose: "Глибоке розтягнення грудних м'язів і незалежна робота кожної руки.", anim: "chest_press", angle: 0 },
+      ch_5: { name: "5. Жим гантелей на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верх грудного м'яза, малий грудний, передня дельта.", purpose: "Наповнює верхню частину грудей і вирівнює асиметрію.", anim: "chest_press", angle: -24 },
+      ch_6: { name: "6. Жим гантелей на лаві під негативним кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня частина грудних м'язів, малий грудний, трицепс.", purpose: "Комфортне навантаження на низ грудей з повною амплітудою.", anim: "chest_press", angle: 18 },
+      ch_7: { name: "7. Розведення гантелей лежачи", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи в розтягнутій позиції.", purpose: "Ізольоване розтягнення та пропрацювання грудних м'язів.", anim: "chest_fly", angle: 0 },
+      ch_8: { name: "8. Розведення гантелей на похилій лаві", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхній відділ великого грудного та малий грудний м'яз.", purpose: "Прицільне розтягнення верхньої частини грудей.", anim: "chest_fly", angle: -24 },
+      ch_9: { name: "9. Зведення рук у кросовері", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи по всій довжині.", purpose: "Постійний натяг тросів у піковій точці зведення.", anim: "cable_mid", angle: 0 },
+      ch_10: { name: "10. Зведення рук у кросовері зверху вниз", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня і середня частини грудних м'язів.", purpose: "Формує нижній контур грудей із плавним опором.", anim: "cable_high_low", angle: 0 },
+      ch_11: { name: "11. Зведення рук у кросовері знизу вгору", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного та передня дельта.", purpose: "Підтягує і підкреслює верхню ділянку грудних м'язів.", anim: "cable_low_high", angle: 0 },
+      ch_12: { name: "12. Жим у тренажері на груди", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, передня дельта, трицепс.", purpose: "Безпечний жим по фіксованій траєкторії.", anim: "chest_press", angle: 0 },
+      ch_13: { name: "13. Жим у тренажері під кутом", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Верхня частина великого грудного та малий грудний м'яз.", purpose: "Акцентоване навантаження на верх грудей у тренажері.", anim: "chest_press", angle: -24 },
+      ch_14: { name: "14. Віджимання від підлоги", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи, трицепс, передня дельта, кор.", purpose: "Класична базова вправа з власною вагою.", anim: "pushup", angle: 0 },
+      ch_15: { name: "15. Віджимання на брусах з акцентом на груди", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Нижня і центральна частини грудних м'язів, трицепс, передня дельта.", purpose: "Розвиває силу жиму власної ваги з нахилом корпусу вперед.", anim: "dips", angle: 0 },
+      ch_16: { name: "16. Пуловер з гантеллю", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Грудні м'язи, найширші спини, зубчасті м'язи, трицепс.", purpose: "Глибоко розтягує грудну клітку та верхній плечовий пояс.", anim: "pullover", angle: 0 },
+      ch_17: { name: "17. Пек-дек (метелик)", muscleGroup: "chest", muscleLabel: "Груди (великий і малий грудні м'язи)", trains: "Великий і малий грудні м'язи.", purpose: "Ізольоване зведення м'язів грудей з піковою напругою.", anim: "chest_fly", angle: 0 },
 
       // 2. СПИНА (20)
-      bk_1: { name: "1. Підтягування широким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, круглі м'язи, трапеції, ромбоподібні.", purpose: "Розширює верх спини та формує V-подібний силует.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_2: { name: "2. Підтягування вузьким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, середні трапеції, біцепс.", purpose: "Додає глибини та щільності спині з великою амплітудою.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_3: { name: "3. Підтягування зворотним хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, біцепс, ромбоподібні.", purpose: "Зручний варіант підтягувань з активною участю біцепса і низу найширших.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_4: { name: "4. Тяга верхнього блока до грудей", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, ромбоподібні, трапеції.", purpose: "Контрольоване формування ширини спини з регулюванням ваги.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_5: { name: "5. Тяга верхнього блока за голову", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи, середні трапеції, ромбоподібні.", purpose: "Акцент на верхню частину спини за умови достатньої мобільності плечей.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_6: { name: "6. Тяга нижнього блока до живота", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Ромбоподібні, середні та нижні трапеції, найширші.", purpose: "Зміцнює центр спини та покращує поставу.", equipment: "lat_machine", motion: "row_pull" },
-      bk_7: { name: "7. Тяга штанги в нахилі", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші, ромбоподібні, трапеції, розгиначі спини.", purpose: "Базова вправа для товщини та сили всієї спини.", equipment: "rack", motion: "bent_row" },
-      bk_8: { name: "8. Тяга гантелі однією рукою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширший м'яз спини, ромбоподібний, трапеція.", purpose: "Глибока амплітуда та вирівнювання балансу між сторонами.", equipment: "bench_flat", motion: "row_pull" },
-      bk_9: { name: "9. Тяга Т-грифа", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи, ромбоподібні, трапеції.", purpose: "Потужна базова тяга для щільності середини спини.", equipment: "rack", motion: "bent_row" },
-      bk_10: { name: "10. Тяга штанги до поясу зворотним хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Нижні та середні найширші, ромбоподібні, біцепс.", purpose: "Зміщує акцент на нижню частину найширших м'язів спини.", equipment: "rack", motion: "bent_row" },
-      bk_11: { name: "11. Горизонтальна тяга в тренажері", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Ромбоподібні, трапеції, найширші м'язи спини.", purpose: "Стабільна та безпечна тяга для розвитку товщини спини.", equipment: "seat", motion: "row_pull" },
-      bk_12: { name: "12. Тяга верхнього блока вузьким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, ромбоподібні, біцепс.", purpose: "Дозволяє сильніше розтягнути спину вгорі та дотягнути вниз.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_13: { name: "13. Пуловер у кросовері", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, довга головка трицепса, кор.", purpose: "Ізольоване включення найширших без перевантаження біцепса.", equipment: "lat_machine", motion: "pullover_arc" },
-      bk_14: { name: "14. Тяга прямих рук у блоці", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, задня дельта, трицепс.", purpose: "Формує контроль над рухом найширших і витривалість спини.", equipment: "lat_machine", motion: "pullover_arc" },
-      bk_15: { name: "15. Шраги зі штангою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Верхня та середня частини трапецієподібних м'язів.", purpose: "Розвиває силу та об'єм трапецій.", equipment: "rack", motion: "shrug_motion" },
-      bk_16: { name: "16. Шраги з гантелями", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Трапецієподібні м'язи, м'яз-підіймач лопатки.", purpose: "Природна траєкторія рук вздовж тулуба.", equipment: "rack", motion: "shrug_motion" },
-      bk_17: { name: "17. Гіперекстензія", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "М'язи-розгиначі спини, сідниці, біцепс стегна.", purpose: "Зміцнює поперек та стабілізатори хребта.", equipment: "bench_inc", motion: "hyperext_motion" },
-      bk_18: { name: "18. Станова тяга", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Розгиначі спини, трапеції, ромбоподібні, сідниці, стегна.", purpose: "Фундаментальна силова вправа для всього заднього ланцюга.", equipment: "rack", motion: "rdl_motion" },
-      bk_19: { name: "19. Тяга верхнього блока однією рукою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширший м'яз спини, ромбоподібний, косі м'язи кору.", purpose: "Точне одностороннє пропрацювання кожної половини спини.", equipment: "lat_machine", motion: "lat_pull" },
-      bk_20: { name: "20. Тяга гантелей у нахилі", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші, ромбоподібні, трапеції, задня дельта.", purpose: "Розвиває симетрію та товщину спини з вільною амплітудою.", equipment: "rack", motion: "bent_row" },
+      bk_1: { name: "1. Підтягування широким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, круглі м'язи, трапеції, ромбоподібні.", purpose: "Розширює верх спини та формує V-подібний силует.", anim: "pull_down", angle: 0 },
+      bk_2: { name: "2. Підтягування вузьким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, середні трапеції, біцепс.", purpose: "Додає глибини та щільності спині.", anim: "pull_down", angle: 0 },
+      bk_3: { name: "3. Підтягування зворотним хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, біцепс, ромбоподібні.", purpose: "Зручний варіант підтягувань з активною участю біцепса.", anim: "pull_down", angle: 0 },
+      bk_4: { name: "4. Тяга верхнього блока до грудей", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, ромбоподібні, трапеції.", purpose: "Контрольоване формування ширини спини.", anim: "pull_down", angle: 0 },
+      bk_5: { name: "5. Тяга верхнього блока за голову", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи, середні трапеції, ромбоподібні.", purpose: "Акцент на верхню частину спини.", anim: "pull_down", angle: 0 },
+      bk_6: { name: "6. Тяга нижнього блока до живота", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Ромбоподібні, середні та нижні трапеції, найширші.", purpose: "Зміцнює центр спини та покращує поставу.", anim: "row_pull", angle: 0 },
+      bk_7: { name: "7. Тяга штанги в нахилі", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші, ромбоподібні, трапеції, розгиначі спини.", purpose: "Базова вправа для товщини та сили спини.", anim: "row_pull", angle: 0 },
+      bk_8: { name: "8. Тяга гантелі однією рукою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширший м'яз спини, ромбоподібний, трапеція.", purpose: "Глибока амплітуда та баланс сторін.", anim: "row_pull", angle: 0 },
+      bk_9: { name: "9. Тяга Т-грифа", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи, ромбоподібні, трапеції.", purpose: "Базова тяга для щільності середини спини.", anim: "row_pull", angle: 0 },
+      bk_10: { name: "10. Тяга штанги до поясу зворотним хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Нижні та середні найширші, ромбоподібні, біцепс.", purpose: "Зміщує акцент на нижню частину найширших м'язів.", anim: "row_pull", angle: 0 },
+      bk_11: { name: "11. Горизонтальна тяга в тренажері", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Ромбоподібні, трапеції, найширші м'язи спини.", purpose: "Стабільна тяга для товщини спини.", anim: "row_pull", angle: 0 },
+      bk_12: { name: "12. Тяга верхнього блока вузьким хватом", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, ромбоподібні, біцепс.", purpose: "Дозволяє сильніше розтягнути спину вгорі.", anim: "pull_down", angle: 0 },
+      bk_13: { name: "13. Пуловер у кросовері", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, довга головка трицепса, кор.", purpose: "Ізольоване включення найширших.", anim: "pullover", angle: 0 },
+      bk_14: { name: "14. Тяга прямих рук у блоці", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші м'язи спини, задня дельта, трицепс.", purpose: "Формує контроль над рухом найширших.", anim: "pullover", angle: 0 },
+      bk_15: { name: "15. Шраги зі штангою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Верхня та середня частини трапецієподібних м'язів.", purpose: "Розвиває силу та об'єм трапецій.", anim: "shrug", angle: 0 },
+      bk_16: { name: "16. Шраги з гантелями", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Трапецієподібні м'язи, м'яз-підіймач лопатки.", purpose: "Природна траєкторія рук вздовж тулуба.", anim: "shrug", angle: 0 },
+      bk_17: { name: "17. Гіперекстензія", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "М'язи-розгиначі спини, сідниці, біцепс стегна.", purpose: "Зміцнює поперек та стабілізатори хребта.", anim: "hinge", angle: 0 },
+      bk_18: { name: "18. Станова тяга", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Розгиначі спини, трапеції, ромбоподібні, сідниці, стегна.", purpose: "Фундаментальна силова вправа для заднього ланцюга.", anim: "hinge", angle: 0 },
+      bk_19: { name: "19. Тяга верхнього блока однією рукою", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширший м'яз спини, ромбоподібний, косі м'язи кору.", purpose: "Точне одностороннє пропрацювання спини.", anim: "pull_down", angle: 0 },
+      bk_20: { name: "20. Тяга гантелей у нахилі", muscleGroup: "back", muscleLabel: "Спина (найширші, трапецієподібні, ромбоподібні)", trains: "Найширші, ромбоподібні, трапеції, задня дельта.", purpose: "Розвиває симетрію та товщину спини.", anim: "row_pull", angle: 0 },
 
       // 3. ПЛЕЧІ (17)
-      sh_1: { name: "1. Жим штанги над головою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс, стабілізатори кору.", purpose: "Базова силова вправа для плечового пояса.", equipment: "rack", motion: "shoulder_press" },
-      sh_2: { name: "2. Жим гантелей сидячи", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс.", purpose: "Рівномірний розвиток плечей та стабілізація суглобів.", equipment: "seat", motion: "shoulder_press" },
-      sh_3: { name: "3. Жим гантелей стоячи", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, м'язи кору, ноги як опора.", purpose: "Функціональний жим з активним включенням стабілізаторів.", equipment: "rack", motion: "shoulder_press" },
-      sh_4: { name: "4. Жим Арнольда", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня, середня та частково задня дельти.", purpose: "Плавний поворот кисті залучає дельти під різними кутами.", equipment: "seat", motion: "shoulder_press" },
-      sh_5: { name: "5. Підйом гантелей перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта, частково верх грудей.", purpose: "Ізольовано зміцнює передню головку дельтоподібного м'яза.", equipment: "seat", motion: "shoulder_press" },
-      sh_6: { name: "6. Підйом диска перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта, стабілізатори плеча та кору.", purpose: "Контрольована робота передньої дельти з витривалості.", equipment: "seat", motion: "shoulder_press" },
-      sh_7: { name: "7. Махи гантелями в сторони", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Ключова вправа для візуального розширення плечей.", equipment: "seat", motion: "lat_raise_motion" },
-      sh_8: { name: "8. Махи в сторони в кросовері", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Рівномірний опір троса по всій амплітуді відведення.", equipment: "seat", motion: "lat_raise_motion" },
-      sh_9: { name: "9. Махи в сторони в тренажері", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Зручна ізоляція середньої дельти без розгойдування корпусу.", equipment: "seat", motion: "lat_raise_motion" },
-      sh_10: { name: "10. Розведення гантелей у нахилі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні, середні трапеції.", purpose: "Формує задню частину плеча та підтримує правильну поставу.", equipment: "seat", motion: "chest_fly_arms" },
-      sh_11: { name: "11. Зворотний пек-дек", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні м'язи.", purpose: "Чітка ізоляція задньої дельти з фіксованою амплітудою.", equipment: "seat", motion: "chest_fly_arms" },
-      sh_12: { name: "12. Тяга канату до обличчя (Face Pull)", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ротатори плеча, середні та нижні трапеції.", purpose: "Здоров'я плечових суглобів і деталізація задньої дельти.", equipment: "lat_machine", motion: "row_pull" },
-      sh_13: { name: "13. Тяга штанги до підборіддя", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня і передня дельти, верх трапецій.", purpose: "Розвиває верх плечового пояса та трапецієподібні м'язи.", equipment: "lat_machine", motion: "lat_pull" },
-      sh_14: { name: "14. Тяга гантелей до підборіддя", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня та передня дельти, трапеції.", purpose: "Більш вільне положення кистей для комфорту плечових суглобів.", equipment: "seat", motion: "lat_pull" },
-      sh_15: { name: "15. Жим у тренажері на плечі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс.", purpose: "Безпечний жим для нарощування об'єму плечей.", equipment: "seat", motion: "shoulder_press" },
-      sh_16: { name: "16. Підйом гантелей у сторони в нахилі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні, середня трапеція.", purpose: "Пропрацьовує задню поверхню плечей для балансу фігури.", equipment: "seat", motion: "chest_fly_arms" },
-      sh_17: { name: "17. Підйом рук у кросовері перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта плеча.", purpose: "Контрольоване навантаження на передню дельту з постійним натягом.", equipment: "seat", motion: "shoulder_press" },
+      sh_1: { name: "1. Жим штанги над головою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс, стабілізатори кору.", purpose: "Базова силова вправа для плечового пояса.", anim: "overhead_press", angle: 0 },
+      sh_2: { name: "2. Жим гантелей сидячи", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс.", purpose: "Рівномірний розвиток плечей.", anim: "overhead_press", angle: 0 },
+      sh_3: { name: "3. Жим гантелей стоячи", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, м'язи кору, ноги як опора.", purpose: "Функціональний жим з активним кором.", anim: "overhead_press", angle: 0 },
+      sh_4: { name: "4. Жим Арнольда", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня, середня та частково задня дельти.", purpose: "Плавний поворот кисті залучає дельти під різними кутами.", anim: "overhead_press", angle: 0 },
+      sh_5: { name: "5. Підйом гантелей перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта, частково верх грудей.", purpose: "Ізольовано зміцнює передню дельту.", anim: "overhead_press", angle: 0 },
+      sh_6: { name: "6. Підйом диска перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта, стабілізатори плеча та кору.", purpose: "Контрольована робота передньої дельти.", anim: "overhead_press", angle: 0 },
+      sh_7: { name: "7. Махи гантелями в сторони", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Ключова вправа для розширення плечей.", anim: "lat_raise", angle: 0 },
+      sh_8: { name: "8. Махи в сторони в кросовері", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Рівномірний опір троса по всій амплітуді.", anim: "lat_raise", angle: 0 },
+      sh_9: { name: "9. Махи в сторони в тренажері", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня дельта плеча.", purpose: "Ізоляція середньої дельти без розгойдування.", anim: "lat_raise", angle: 0 },
+      sh_10: { name: "10. Розведення гантелей у нахилі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні, середні трапеції.", purpose: "Формує задню частину плеча та поставу.", anim: "chest_fly", angle: 0 },
+      sh_11: { name: "11. Зворотний пек-дек", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні м'язи.", purpose: "Чітка ізоляція задньої дельти.", anim: "chest_fly", angle: 0 },
+      sh_12: { name: "12. Тяга канату до обличчя (Face Pull)", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ротатори плеча, середні та нижні трапеції.", purpose: "Здоров'я плечових суглобів і деталізація задньої дельти.", anim: "row_pull", angle: 0 },
+      sh_13: { name: "13. Тяга штанги до підборіддя", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня і передня дельти, верх трапецій.", purpose: "Розвиває верх плечового пояса та трапеції.", anim: "shrug", angle: 0 },
+      sh_14: { name: "14. Тяга гантелей до підборіддя", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Середня та передня дельти, трапеції.", purpose: "Комфортне положення кистей для плечей.", anim: "shrug", angle: 0 },
+      sh_15: { name: "15. Жим у тренажері на плечі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня і середня дельти, трицепс.", purpose: "Безпечний жим для об'єму плечей.", anim: "overhead_press", angle: 0 },
+      sh_16: { name: "16. Підйом гантелей у сторони в нахилі", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Задня дельта, ромбоподібні, середня трапеція.", purpose: "Пропрацьовує задню поверхню плечей.", anim: "chest_fly", angle: 0 },
+      sh_17: { name: "17. Підйом рук у кросовері перед собою", muscleGroup: "shoulders", muscleLabel: "Плечі (передня, середня та задня дельти)", trains: "Передня дельта плеча.", purpose: "Контрольоване навантаження на передню дельту.", anim: "overhead_press", angle: 0 },
 
       // 4. РУКИ — БІЦЕПС (12)
-      ar_b1: { name: "Біцепс • 1. Підйом штанги на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча (довга та коротка головки), плечовий м'яз.", purpose: "Базова вправа для маси та сили біцепса.", equipment: "seat", motion: "bicep_curl" },
-      ar_b2: { name: "Біцепс • 2. Підйом EZ-штанги на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, брахіорадіаліс, передпліччя.", purpose: "Зменшує навантаження на зап'ястя під час підйому ваги.", equipment: "seat", motion: "bicep_curl" },
-      ar_b3: { name: "Біцепс • 3. Підйом гантелей стоячи", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча із супінацією кисті, передпліччя.", purpose: "Повне скорочення біцепса завдяки повороту кисті.", equipment: "seat", motion: "bicep_curl" },
-      ar_b4: { name: "Біцепс • 4. Почерговий підйом гантелей", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, м'язи передпліччя.", purpose: "Дозволяє сконцентруватися на кожній руці окремо.", equipment: "seat", motion: "bicep_curl" },
-      ar_b5: { name: "Біцепс • 5. Молотки з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Плечовий м'яз (брахіаліс), біцепс, плечопроменевий м'яз.", purpose: "Додає товщини руці та зміцнює хват.", equipment: "seat", motion: "bicep_curl" },
-      ar_b6: { name: "Біцепс • 6. Молотки з канатом у блоці", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Брахіаліс, біцепс, передпліччя.", purpose: "Постійний опір троса у нижній і верхній точках.", equipment: "lat_machine", motion: "bicep_curl" },
-      ar_b7: { name: "Біцепс • 7. Підйом гантелей на похилій лаві", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Довга головка біцепса у глибокому розтягненні.", purpose: "Сильно розтягує біцепс на старті руху.", equipment: "bench_inc", motion: "bicep_curl" },
-      ar_b8: { name: "Біцепс • 8. Концентрований підйом на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча (пікове скорочення).", purpose: "Максимальна ізоляція біцепса без допомоги корпусу.", equipment: "seat", motion: "bicep_curl" },
-      ar_b9: { name: "Біцепс • 9. Підйом на біцепс у лаві Скотта", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча без інерції та читингу.", purpose: "Прибирає розгойдування та акцентує нижню частину руху.", equipment: "seat", motion: "bicep_curl" },
-      ar_b10: { name: "Біцепс • 10. Згинання рук у тренажері", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча.", purpose: "Стабільна траєкторія для безпечного добивання м'язів.", equipment: "seat", motion: "bicep_curl" },
-      ar_b11: { name: "Біцепс • 11. Згинання рук у нижньому блоці", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, передпліччя.", purpose: "Рівномірне навантаження протягом усього згинання.", equipment: "lat_machine", motion: "bicep_curl" },
-      ar_b12: { name: "Біцепс • 12. Підйом штанги зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Плечопроменевий м'яз, брахіаліс, біцепс, передпліччя.", purpose: "Розвиває верхню частину передпліччя і товщину руки.", equipment: "seat", motion: "bicep_curl" },
+      ar_b1: { name: "Біцепс • 1. Підйом штанги на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, плечовий м'яз.", purpose: "Базова вправа для маси та сили біцепса.", anim: "curl", angle: 0 },
+      ar_b2: { name: "Біцепс • 2. Підйом EZ-штанги на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, брахіорадіаліс, передпліччя.", purpose: "Зменшує навантаження на зап'ястя.", anim: "curl", angle: 0 },
+      ar_b3: { name: "Біцепс • 3. Підйом гантелей стоячи", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча із супінацією кисті, передпліччя.", purpose: "Повне скорочення біцепса завдяки повороту кисті.", anim: "curl", angle: 0 },
+      ar_b4: { name: "Біцепс • 4. Почерговий підйом гантелей", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, м'язи передпліччя.", purpose: "Концентрація на кожній руці окремо.", anim: "curl", angle: 0 },
+      ar_b5: { name: "Біцепс • 5. Молотки з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Плечовий м'яз (брахіаліс), біцепс, плечопроменевий м'яз.", purpose: "Додає товщини руці та зміцнює хват.", anim: "curl", angle: 0 },
+      ar_b6: { name: "Біцепс • 6. Молотки з канатом у блоці", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Брахіаліс, біцепс, передпліччя.", purpose: "Постійний опір троса у всіх точках.", anim: "curl", angle: 0 },
+      ar_b7: { name: "Біцепс • 7. Підйом гантелей на похилій лаві", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Довга головка біцепса у глибокому розтягненні.", purpose: "Сильно розтягує біцепс на старті руху.", anim: "curl", angle: 0 },
+      ar_b8: { name: "Біцепс • 8. Концентрований підйом на біцепс", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча (пікове скорочення).", purpose: "Максимальна ізоляція біцепса.", anim: "curl", angle: 0 },
+      ar_b9: { name: "Біцепс • 9. Підйом на біцепс у лаві Скотта", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча без інерції та читингу.", purpose: "Прибирає розгойдування корпуса.", anim: "curl", angle: 0 },
+      ar_b10: { name: "Біцепс • 10. Згинання рук у тренажері", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча.", purpose: "Стабільна траєкторія для безпечного добивання.", anim: "curl", angle: 0 },
+      ar_b11: { name: "Біцепс • 11. Згинання рук у нижньому блоці", muscleGroup: "arms", muscleLabel: "Руки — Біцепс", trains: "Біцепс плеча, передпліччя.", purpose: "Рівномірне навантаження протягом згинання.", anim: "curl", angle: 0 },
+      ar_b12: { name: "Біцепс • 12. Підйом штанги зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Біцепс та передпліччя", trains: "Плечопроменевий м'яз, брахіаліс, біцепс, передпліччя.", purpose: "Розвиває верх передпліччя і товщину руки.", anim: "curl", angle: 0 },
 
       // 4. РУКИ — ТРИЦЕПС (12)
-      ar_t1: { name: "Трицепс • 1. Розгинання рук на верхньому блоці", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча (латеральна та медіальна головки).", purpose: "Класична ізольована вправа для трицепса.", equipment: "lat_machine", motion: "tricep_ext" },
-      ar_t2: { name: "Трицепс • 2. Розгинання рук з канатом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча з розведенням кінців канату внизу.", purpose: "Дозволяє сильніше скоротити трицепс у нижній точці.", equipment: "lat_machine", motion: "tricep_ext" },
-      ar_t3: { name: "Трицепс • 3. Розгинання рук зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Медіальна та довга головки трицепса.", purpose: "Змінює кут навантаження для деталізації трицепса.", equipment: "lat_machine", motion: "tricep_ext" },
-      ar_t4: { name: "Трицепс • 4. Розгинання рук над головою з гантеллю", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга головка трицепса у розтягнутому положенні.", purpose: "Сильно розтягує та навантажує довгу головку трицепса.", equipment: "seat", motion: "shoulder_press" },
-      ar_t5: { name: "Трицепс • 5. Розгинання рук над головою з канатом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга головка трицепса з постійним натягом троса.", purpose: "Плавний опір на всій довжині розгинання над головою.", equipment: "lat_machine", motion: "shoulder_press" },
-      ar_t6: { name: "Трицепс • 6. Французький жим зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга та латеральна головки трицепса.", purpose: "Ефективна вправа для об'єму задньої поверхні руки.", equipment: "bench_flat", motion: "tricep_ext" },
-      ar_t7: { name: "Трицепс • 7. Французький жим з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, стабілізатори ліктя.", purpose: "Глибоке розтягнення трицепса з незалежною роботою рук.", equipment: "bench_flat", motion: "tricep_ext" },
-      ar_t8: { name: "Трицепс • 8. Жим вузьким хватом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта, внутрішня частина грудей.", purpose: "Базовий жим для сили та маси трицепса.", equipment: "bench_flat", motion: "chest_flat_press" },
-      ar_t9: { name: "Трицепс • 9. Віджимання на брусах", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта, нижні грудні.", purpose: "Потужна базова вправа для розвитку трицепса з корпусом вертикально.", equipment: "rack", motion: "dips" },
-      ar_t10: { name: "Трицепс • 10. Розгинання однієї руки в кросовері", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча (одностороннє навантаження).", purpose: "Допомагає вирівняти силу лівого і правого трицепса.", equipment: "lat_machine", motion: "tricep_ext" },
-      ar_t11: { name: "Трицепс • 11. Розгинання рук у тренажері", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча.", purpose: "Контрольована робота без навантаження на поперек.", equipment: "seat", motion: "tricep_ext" },
-      ar_t12: { name: "Трицепс • 12. Віджимання від лави", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта.", purpose: "Доступна вправа для опрацювання трицепса в залі або вдома.", equipment: "bench_flat", motion: "dips" },
+      ar_t1: { name: "Трицепс • 1. Розгинання рук на верхньому блоці", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча (латеральна та медіальна головки).", purpose: "Класична ізольована вправа для трицепса.", anim: "tricep_push", angle: 0 },
+      ar_t2: { name: "Трицепс • 2. Розгинання рук з канатом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча з розведенням кінців канату.", purpose: "Сильніше скорочення трицепса внизу.", anim: "tricep_push", angle: 0 },
+      ar_t3: { name: "Трицепс • 3. Розгинання рук зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Медіальна та довга головки трицепса.", purpose: "Змінює кут навантаження для деталізації.", anim: "tricep_push", angle: 0 },
+      ar_t4: { name: "Трицепс • 4. Розгинання рук над головою з гантеллю", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга головка трицепса у розтягненні.", purpose: "Сильно розтягує довгу головку трицепса.", anim: "overhead_press", angle: 0 },
+      ar_t5: { name: "Трицепс • 5. Розгинання рук над головою з канатом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга головка трицепса з натягом троса.", purpose: "Плавний опір по всій довжині розгинання.", anim: "overhead_press", angle: 0 },
+      ar_t6: { name: "Трицепс • 6. Французький жим зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Довга та латеральна головки трицепса.", purpose: "Ефективна вправа для об'єму трицепса.", anim: "tricep_push", angle: 0 },
+      ar_t7: { name: "Трицепс • 7. Французький жим з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, стабілізатори ліктя.", purpose: "Глибоке розтягнення трицепса.", anim: "tricep_push", angle: 0 },
+      ar_t8: { name: "Трицепс • 8. Жим вузьким хватом", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта, внутрішня частина грудей.", purpose: "Базовий жим для сили та маси трицепса.", anim: "chest_press", angle: 0 },
+      ar_t9: { name: "Трицепс • 9. Віджимання на брусах", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта, нижні грудні.", purpose: "Потужна базова вправа для трицепса.", anim: "dips", angle: 0 },
+      ar_t10: { name: "Трицепс • 10. Розгинання однієї руки в кросовері", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча (одностороннє навантаження).", purpose: "Вирівнює силу лівого і правого трицепса.", anim: "tricep_push", angle: 0 },
+      ar_t11: { name: "Трицепс • 11. Розгинання рук у тренажері", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча.", purpose: "Контрольована робота без тиску на поперек.", anim: "tricep_push", angle: 0 },
+      ar_t12: { name: "Трицепс • 12. Віджимання від лави", muscleGroup: "arms", muscleLabel: "Руки — Трицепс", trains: "Трицепс плеча, передня дельта.", purpose: "Доступна вправа для опрацювання трицепса.", anim: "dips", angle: 0 },
 
       // 4. РУКИ — ПЕРЕДПЛІЧЧЯ (8)
-      ar_f1: { name: "Передпліччя • 1. Згинання зап'ясть зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Згиначі зап'ястя та пальців.", purpose: "Зміцнює передню поверхню передпліччя та силу хвату.", equipment: "seat", motion: "bicep_curl" },
-      ar_f2: { name: "Передпліччя • 2. Згинання зап'ясть з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Згиначі зап'ястя.", purpose: "Дозволяє працювати почергово з повною амплітудою кисті.", equipment: "seat", motion: "bicep_curl" },
-      ar_f3: { name: "Передпліччя • 3. Розгинання зап'ясть зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя та плечопроменевий м'яз.", purpose: "Зміцнює зовнішню частину передпліччя та стабільність кисті.", equipment: "seat", motion: "bicep_curl" },
-      ar_f4: { name: "Передпліччя • 4. Розгинання зап'ясть з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя.", purpose: "Контрольоване зміцнення розгиначів кисті.", equipment: "seat", motion: "bicep_curl" },
-      ar_f5: { name: "Передпліччя • 5. Молоткові згинання", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Плечопроменевий м'яз, брахіаліс, біцепс.", purpose: "Розвиває об'єм передпліччя та силу утримання ваги.", equipment: "seat", motion: "bicep_curl" },
-      ar_f6: { name: "Передпліччя • 6. Згинання рук зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя, плечопроменевий м'яз, біцепс.", purpose: "Комплексно навантажує передпліччя під час згинання рук.", equipment: "seat", motion: "bicep_curl" },
-      ar_f7: { name: "Передпліччя • 7. Утримання важких гантелей (Farmer's Hold)", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "М'язи передпліччя, хват, трапеції, кор.", purpose: "Розвиває статичну витривалість хвату та утримання ваги.", equipment: "rack", motion: "shrug_motion" },
-      ar_f8: { name: "Передпліччя • 8. Фермерська хода (Farmer's Walk)", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Передпліччя, трапеції, м'язи кору, ноги.", purpose: "Функціональна силова витривалість хвату й стабільності корпусу.", equipment: "rack", motion: "shrug_motion" },
+      ar_f1: { name: "Передпліччя • 1. Згинання зап'ясть зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Згиначі зап'ястя та пальців.", purpose: "Зміцнює передню поверхню передпліччя та хват.", anim: "curl", angle: 0 },
+      ar_f2: { name: "Передпліччя • 2. Згинання зап'ясть з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Згиначі зап'ястя.", purpose: "Почергова робота з повною амплітудою кисті.", anim: "curl", angle: 0 },
+      ar_f3: { name: "Передпліччя • 3. Розгинання зап'ясть зі штангою", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя та плечопроменевий м'яз.", purpose: "Зміцнює зовнішню частину передпліччя.", anim: "curl", angle: 0 },
+      ar_f4: { name: "Передпліччя • 4. Розгинання зап'ясть з гантелями", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя.", purpose: "Контрольоване зміцнення розгиначів кисті.", anim: "curl", angle: 0 },
+      ar_f5: { name: "Передпліччя • 5. Молоткові згинання", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Плечопроменевий м'яз, брахіаліс, біцепс.", purpose: "Розвиває об'єм передпліччя та силу хвату.", anim: "curl", angle: 0 },
+      ar_f6: { name: "Передпліччя • 6. Згинання рук зворотним хватом", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Розгиначі зап'ястя, плечопроменевий м'яз, біцепс.", purpose: "Комплексно навантажує передпліччя.", anim: "curl", angle: 0 },
+      ar_f7: { name: "Передпліччя • 7. Утримання важких гантелей (Farmer's Hold)", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "М'язи передпліччя, хват, трапеції, кор.", purpose: "Статична витривалість хвату.", anim: "shrug", angle: 0 },
+      ar_f8: { name: "Передпліччя • 8. Фермерська хода (Farmer's Walk)", muscleGroup: "arms", muscleLabel: "Руки — Передпліччя", trains: "Передпліччя, трапеції, м'язи кору, ноги.", purpose: "Функціональна витривалість хвату та стабільності.", anim: "cardio_run", angle: 0 },
 
       // 5. НОГИ (22)
-      lg_1: { name: "1. Присідання зі штангою", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, привідні м'язи, кор.", purpose: "Базова вправа для розвитку сили та маси ніг.", equipment: "rack", motion: "squat" },
-      lg_2: { name: "2. Фронтальні присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, м'язи кору та розгиначі спини.", purpose: "Більший акцент на квадрицепси та вертикальне положення корпусу.", equipment: "rack", motion: "squat" },
-      lg_3: { name: "3. Присідання з гантелями", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Зручний варіант присідань для контролю техніки і балансу.", equipment: "rack", motion: "squat" },
-      lg_4: { name: "4. Присідання в Сміті", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Фіксована траєкторія дозволяє точно зміщувати акцент стопами.", equipment: "rack", motion: "squat" },
-      lg_5: { name: "5. Жим ногами", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, привідні м'язи.", purpose: "Навантажує ноги без осьового тиску на хребет.", equipment: "leg_press_machine", motion: "leg_press_motion" },
-      lg_6: { name: "6. Гак-присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси та привідні м'язи стегна.", purpose: "Прицільне пропрацювання передньої поверхні стегна.", equipment: "rack", motion: "squat" },
-      lg_7: { name: "7. Розгинання ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепс (чотириголовий м'яз стегна).", purpose: "Ізольована вправа для рельєфу та сили квадрицепса.", equipment: "seat", motion: "leg_press_motion" },
-      lg_8: { name: "8. Згинання ніг лежачи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна (задня поверхня стегна).", purpose: "Ізольовано зміцнює задню поверхню стегна.", equipment: "bench_flat", motion: "leg_curl_motion" },
-      lg_9: { name: "9. Згинання ніг сидячи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна у розтягнутому положенні.", purpose: "Ефективне опрацювання задньої поверхні стегна.", equipment: "seat", motion: "leg_curl_motion" },
-      lg_10: { name: "10. Згинання ніг стоячи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна кожної ноги окремо.", purpose: "Одностороннє зміцнення задньої поверхні стегна.", equipment: "seat", motion: "leg_curl_motion" },
-      lg_11: { name: "11. Румунська тяга", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна, сідниці, розгиначі спини.", purpose: "Розвиває еластичність і силу задньої поверхні стегна.", equipment: "rack", motion: "rdl_motion" },
-      lg_12: { name: "12. Станова тяга на прямих ногах", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна, сідниці, розгиначі спини.", purpose: "Глибоке навантаження на задню поверхню стегна та спину.", equipment: "rack", motion: "rdl_motion" },
-      lg_13: { name: "13. Випади вперед", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, стабілізатори.", purpose: "Розвиває односторонню силу та координацію ніг.", equipment: "rack", motion: "squat" },
-      lg_14: { name: "14. Випади назад", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Сідниці, квадрицепс, біцепс стегна.", purpose: "Комфортний варіант випадів із меншим навантаженням на коліно.", equipment: "rack", motion: "squat" },
-      lg_15: { name: "15. Болгарські присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепс, сідниці, привідні м'язи, стабілізатори.", purpose: "Глибоке одностороннє навантаження на робочу ногу.", equipment: "bench_flat", motion: "squat" },
-      lg_16: { name: "16. Кроки на платформу", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Розвиває силу та баланс при підйомі ваги на висоту.", equipment: "bench_flat", motion: "squat" },
-      lg_17: { name: "17. Присідання сумо", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Привідні м'язи стегна, сідниці, квадрицепси.", purpose: "Більший акцент на внутрішню поверхню стегна та сідниці.", equipment: "rack", motion: "squat" },
-      lg_18: { name: "18. Присідання з гирею (Goblet Squat)", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи, кор.", purpose: "Допомагає тримати рівну спину та глибоку посадку.", equipment: "rack", motion: "squat" },
-      lg_19: { name: "19. Приведення ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Привідні м'язи внутрішньої поверхні стегна.", purpose: "Ізольовано зміцнює внутрішню частину стегон.", equipment: "seat", motion: "squat" },
-      lg_20: { name: "20. Розведення ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Відвідні м'язи та бічна поверхня стегна/сідниць.", purpose: "Зміцнює бічну стабілізацію таза і ніг.", equipment: "seat", motion: "squat" },
-      lg_21: { name: "21. Присідання на одній нозі", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, м'язи стабілізатори.", purpose: "Висока вимога до сили, мобільності та балансу.", equipment: "rack", motion: "squat" },
-      lg_22: { name: "22. Випади в Сміті", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна.", purpose: "Стабільна опора дозволяє краще сконцентруватися на м'язах.", equipment: "rack", motion: "squat" },
+      lg_1: { name: "1. Присідання зі штангою", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, привідні м'язи, кор.", purpose: "Базова вправа для розвитку сили та маси ніг.", anim: "squat", angle: 0 },
+      lg_2: { name: "2. Фронтальні присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, м'язи кору.", purpose: "Більший акцент на квадрицепси.", anim: "squat", angle: 0 },
+      lg_3: { name: "3. Присідання з гантелями", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Контроль техніки і балансу.", anim: "squat", angle: 0 },
+      lg_4: { name: "4. Присідання в Сміті", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Фіксована траєкторія для точного акценту.", anim: "squat", angle: 0 },
+      lg_5: { name: "5. Жим ногами", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, привідні м'язи.", purpose: "Навантажує ноги без осьового тиску на хребет.", anim: "squat", angle: 0 },
+      lg_6: { name: "6. Гак-присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси та привідні м'язи стегна.", purpose: "Прицільне пропрацювання передньої поверхні стегна.", anim: "squat", angle: 0 },
+      lg_7: { name: "7. Розгинання ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепс (чотириголовий м'яз стегна).", purpose: "Ізольована вправа для квадрицепса.", anim: "squat", angle: 0 },
+      lg_8: { name: "8. Згинання ніг лежачи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна (задня поверхня стегна).", purpose: "Ізольовано зміцнює задню поверхню стегна.", anim: "leg_curl", angle: 0 },
+      lg_9: { name: "9. Згинання ніг сидячи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна у розтягнутому положенні.", purpose: "Ефективне опрацювання біцепса стегна.", anim: "leg_curl", angle: 0 },
+      lg_10: { name: "10. Згинання ніг стоячи", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна кожної ноги окремо.", purpose: "Одностороннє зміцнення задньої поверхні стегна.", anim: "leg_curl", angle: 0 },
+      lg_11: { name: "11. Румунська тяга", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна, сідниці, розгиначі спини.", purpose: "Розвиває еластичність і силу задньої поверхні стегна.", anim: "hinge", angle: 0 },
+      lg_12: { name: "12. Станова тяга на прямих ногах", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Біцепс стегна, сідниці, розгиначі спини.", purpose: "Глибоке навантаження на задню поверхню стегна.", anim: "hinge", angle: 0 },
+      lg_13: { name: "13. Випади вперед", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна, стабілізатори.", purpose: "Розвиває односторонню силу та координацію.", anim: "squat", angle: 0 },
+      lg_14: { name: "14. Випади назад", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Сідниці, квадрицепс, біцепс стегна.", purpose: "Комфортний варіант випадів.", anim: "squat", angle: 0 },
+      lg_15: { name: "15. Болгарські присідання", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепс, сідниці, привідні м'язи, стабілізатори.", purpose: "Глибоке одностороннє навантаження.", anim: "squat", angle: 0 },
+      lg_16: { name: "16. Кроки на платформу", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи.", purpose: "Розвиває силу та баланс при підйомі на платформу.", anim: "squat", angle: 0 },
+      lg_17: { name: "17. Присідання сумо", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Привідні м'язи стегна, сідниці, квадрицепси.", purpose: "Акцент на внутрішню поверхню стегна та сідниці.", anim: "squat", angle: 0 },
+      lg_18: { name: "18. Присідання з гирею (Goblet Squat)", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, привідні м'язи, кор.", purpose: "Допомагає тримати рівну спину та глибоку посадку.", anim: "squat", angle: 0 },
+      lg_19: { name: "19. Приведення ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Привідні м'язи внутрішньої поверхні стегна.", purpose: "Ізольовано зміцнює внутрішню частину стегон.", anim: "squat", angle: 0 },
+      lg_20: { name: "20. Розведення ніг у тренажері", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Відвідні м'язи та бічна поверхня стегна.", purpose: "Зміцнює бічну стабілізацію таза і ніг.", anim: "squat", angle: 0 },
+      lg_21: { name: "21. Присідання на одній нозі", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, м'язи стабілізатори.", purpose: "Висока вимога до сили і балансу.", anim: "squat", angle: 0 },
+      lg_22: { name: "22. Випади в Сміті", muscleGroup: "legs", muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)", trains: "Квадрицепси, сідниці, біцепс стегна.", purpose: "Стабільна опора для концентрації на м'язах.", anim: "squat", angle: 0 },
 
       // 6. СІДНИЦІ (17)
-      gl_1: { name: "1. Ягодичний міст зі штангою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий, середній та малий сідничні м'язи, біцепс стегна.", purpose: "Базова вправа для розвитку сили та форми сідниць.", equipment: "bench_flat", motion: "hip_thrust_motion" },
-      gl_2: { name: "2. Ягодичний міст без ваги", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи.", purpose: "Активація та розминка сідничних м'язів перед тренуванням.", equipment: "mat", motion: "hip_thrust_motion" },
-      gl_3: { name: "3. Hip Thrust у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий, середній та малий сідничні м'язи.", purpose: "Зручна прогресія ваги для сідничних м'язів.", equipment: "bench_flat", motion: "hip_thrust_motion" },
-      gl_4: { name: "4. Відведення ноги назад у кросовері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та малий сідничні м'язи.", purpose: "Точкове пропрацювання сідниць із постійним натягом троса.", equipment: "seat", motion: "squat" },
-      gl_5: { name: "5. Відведення ноги назад у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз.", purpose: "Ізольоване розгинання стегна у тренажері.", equipment: "seat", motion: "squat" },
-      gl_6: { name: "6. Розведення ніг у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній та малий сідничні м'язи.", purpose: "Акцентує верхньо-бічну частину сідниць.", equipment: "seat", motion: "squat" },
-      gl_7: { name: "7. Відведення ноги в сторону з гумкою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній і малий сідничні м'язи.", purpose: "Зміцнює бічну поверхню сідниць і стабілізацію таза.", equipment: "mat", motion: "squat" },
-      gl_8: { name: "8. Болгарські присідання", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи, квадрицепс.", purpose: "Глибоке розтягнення та робота сідниць на одній нозі.", equipment: "bench_flat", motion: "squat" },
-      gl_9: { name: "9. Румунська тяга", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз, біцепс стегна.", purpose: "Розвиває сідничні м'язи та задній ланцюг.", equipment: "rack", motion: "rdl_motion" },
-      gl_10: { name: "10. Присідання сумо", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні, привідні м'язи.", purpose: "Широка постановка ніг добре залучає сідниці.", equipment: "rack", motion: "squat" },
-      gl_11: { name: "11. Випади назад", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи, квадрицепс.", purpose: "Ефективне одностороннє навантаження на сідниці.", equipment: "rack", motion: "squat" },
-      gl_12: { name: "12. Кроки на платформу", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та середній сідничні м'язи.", purpose: "Підйом на високу платформу активно включає сідниці.", equipment: "bench_flat", motion: "squat" },
-      gl_13: { name: "13. Гіперекстензія з акцентом на сідниці", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз, біцепс стегна, розгиначі.", purpose: "Округленіша спина та акцент на розгинанні стегна сідницями.", equipment: "bench_inc", motion: "hyperext_motion" },
-      gl_14: { name: "14. Frog Pumps", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та середній сідничні м'язи.", purpose: "Багатоповторне добивання сідниць у положенні «жаба».", equipment: "mat", motion: "hip_thrust_motion" },
-      gl_15: { name: "15. Донкі-кіки (Donkey Kicks)", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та малий сідничні м'язи.", purpose: "Ізольований підйом зігнутої ноги вгору-назад.", equipment: "mat", motion: "hip_thrust_motion" },
-      gl_16: { name: "16. Відведення ноги назад у положенні стоячи", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз.", purpose: "Контрольоване розгинання стегна стоячи.", equipment: "seat", motion: "squat" },
-      gl_17: { name: "17. Бічні кроки з гумкою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній і малий сідничні м'язи.", purpose: "Активує бічні сідниці та утримує коліна в правильній осі.", equipment: "mat", motion: "squat" },
+      gl_1: { name: "1. Ягодичний міст зі штангою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий, середній та малий сідничні м'язи, біцепс стегна.", purpose: "Базова вправа для розвитку сили та форми сідниць.", anim: "hip_thrust", angle: 0 },
+      gl_2: { name: "2. Ягодичний міст без ваги", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи.", purpose: "Активація та розминка сідничних м'язів.", anim: "hip_thrust", angle: 0 },
+      gl_3: { name: "3. Hip Thrust у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий, середній та малий сідничні м'язи.", purpose: "Зручна прогресія ваги для сідниць.", anim: "hip_thrust", angle: 0 },
+      gl_4: { name: "4. Відведення ноги назад у кросовері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та малий сідничні м'язи.", purpose: "Точкове пропрацювання сідниць з тросом.", anim: "leg_curl", angle: 0 },
+      gl_5: { name: "5. Відведення ноги назад у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз.", purpose: "Ізольоване розгинання стегна у тренажері.", anim: "leg_curl", angle: 0 },
+      gl_6: { name: "6. Розведення ніг у тренажері", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній та малий сідничні м'язи.", purpose: "Акцентує верхньо-бічну частину сідниць.", anim: "squat", angle: 0 },
+      gl_7: { name: "7. Відведення ноги в сторону з гумкою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній і малий сідничні м'язи.", purpose: "Зміцнює бічну поверхню сідниць.", anim: "squat", angle: 0 },
+      gl_8: { name: "8. Болгарські присідання", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи, квадрицепс.", purpose: "Глибоке розтягнення та робота сідниць.", anim: "squat", angle: 0 },
+      gl_9: { name: "9. Румунська тяга", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз, біцепс стегна.", purpose: "Розвиває сідничні м'язи та задній ланцюг.", anim: "hinge", angle: 0 },
+      gl_10: { name: "10. Присідання сумо", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні, привідні м'язи.", purpose: "Широка постановка ніг добре залучає сідниці.", anim: "squat", angle: 0 },
+      gl_11: { name: "11. Випади назад", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий і середній сідничні м'язи, квадрицепс.", purpose: "Ефективне одностороннє навантаження на сідниці.", anim: "squat", angle: 0 },
+      gl_12: { name: "12. Кроки на платформу", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та середній сідничні м'язи.", purpose: "Підйом на високу платформу для сідниць.", anim: "squat", angle: 0 },
+      gl_13: { name: "13. Гіперекстензія з акцентом на сідниці", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз, біцепс стегна, розгиначі.", purpose: "Акцент на розгинанні стегна сідницями.", anim: "hinge", angle: 0 },
+      gl_14: { name: "14. Frog Pumps", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та середній сідничні м'язи.", purpose: "Багатоповторне добивання сідниць у положенні «жаба».", anim: "hip_thrust", angle: 0 },
+      gl_15: { name: "15. Донкі-кіки (Donkey Kicks)", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий та малий сідничні м'язи.", purpose: "Ізольований підйом зігнутої ноги вгору-назад.", anim: "hip_thrust", angle: 0 },
+      gl_16: { name: "16. Відведення ноги назад у положенні стоячи", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Великий сідничний м'яз.", purpose: "Контрольоване розгинання стегна стоячи.", anim: "leg_curl", angle: 0 },
+      gl_17: { name: "17. Бічні кроки з гумкою", muscleGroup: "glutes", muscleLabel: "Сідниці (великий, середній та малий сідничні)", trains: "Середній і малий сідничні м'язи.", purpose: "Активація бічних сідниць і контроль осі колін.", anim: "squat", angle: 0 },
 
       // 7. ПРЕС (20)
-      cr_1: { name: "1. Скручування на підлозі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і поперечний м'язи живота.", purpose: "Класична вправа для прямого м'яза живота.", equipment: "mat", motion: "crunch_motion" },
-      cr_2: { name: "2. Скручування на похилій лаві", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи.", purpose: "Збільшує опір за рахунок кута нахилу лави.", equipment: "bench_inc", motion: "crunch_motion" },
-      cr_3: { name: "3. Підйом ніг лежачи", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Нижня частина прямого м'яза живота, поперечний м'яз.", purpose: "Зміцнює нижній відділ преса та контроль таза.", equipment: "mat", motion: "crunch_motion" },
-      cr_4: { name: "4. Підйом колін у висі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи, хват.", purpose: "Ефективне навантаження на прес у висі.", equipment: "lat_machine", motion: "crunch_motion" },
-      cr_5: { name: "5. Підйом прямих ніг у висі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи, кор.", purpose: "Складна вправа для сили м'язів живота і контролю корпусу.", equipment: "lat_machine", motion: "crunch_motion" },
-      cr_6: { name: "6. Скручування на верхньому блоці", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і косі м'язи живота.", purpose: "Дозволяє точно дозувати робочу вагу на прес.", equipment: "lat_machine", motion: "crunch_motion" },
-      cr_7: { name: "7. Скручування в тренажері", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота.", purpose: "Стабільне згинання корпусу з фіксованим опором.", equipment: "seat", motion: "crunch_motion" },
-      cr_8: { name: "8. Планка", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний, прямий і косі м'язи живота, стабілізатори.", purpose: "Розвиває глибокий м'язовий корсет і стабільність хребта.", equipment: "mat", motion: "plank" },
-      cr_9: { name: "9. Бічна планка", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, квадратний м'яз попереку, поперечний.", purpose: "Зміцнює бічну стабільність корпусу та таза.", equipment: "mat", motion: "plank" },
-      cr_10: { name: "10. Велосипед", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий та косі м'язи живота.", purpose: "Динамічне пропрацювання прямого і косих м'язів живота.", equipment: "mat", motion: "crunch_motion" },
-      cr_11: { name: "11. Російські скручування", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, прямий м'яз.", purpose: "Розвиває ротаційну силу та витривалість косих м'язів.", equipment: "mat", motion: "crunch_motion" },
-      cr_12: { name: "12. Альпініст (Mountain Climbers)", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і поперечний м'язи живота, плечі, пульс.", purpose: "Поєднує динаміку кору та кардіонавантаження.", equipment: "mat", motion: "plank" },
-      cr_13: { name: "13. Вакуум живота", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний м'яз живота.", purpose: "Тренує глибокий поперечний м'яз для контролю талії.", equipment: "mat", motion: "plank" },
-      cr_14: { name: "14. Підйом колін в упорі на ліктях", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи.", purpose: "Зручний варіант підйому колін без перевантаження хвату.", equipment: "mat", motion: "crunch_motion" },
-      cr_15: { name: "15. Торкання п'ят лежачи", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі та прямий м'язи живота.", purpose: "Прицільне бічне скорочення косих м'язів живота.", equipment: "mat", motion: "crunch_motion" },
-      cr_16: { name: "16. Зворотні скручування", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Нижня частина прямого м'яза живота, поперечний м'яз.", purpose: "Підкручування таза вгору без зайвого навантаження на поперек.", equipment: "mat", motion: "crunch_motion" },
-      cr_17: { name: "17. Dead Bug", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний і прямий м'язи живота, глибокі стабілізатори.", purpose: "Навчає утримувати нейтральну поперек при русі рук і ніг.", equipment: "mat", motion: "crunch_motion" },
-      cr_18: { name: "18. Pallof Press", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі та поперечний м'язи живота (антиротація).", purpose: "Розвиває жорсткість кору проти скручування.", equipment: "mat", motion: "plank" },
-      cr_19: { name: "19. Woodchopper у кросовері", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, прямий м'яз, плечі.", purpose: "Діагональна силова робота косих м'язів живота.", equipment: "lat_machine", motion: "row_pull" },
-      cr_20: { name: "20. Вправа з роликом для преса (Ab Wheel)", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий, поперечний і косі м'язи живота, найширші.", purpose: "Потужне розтягнення та силова стабілізація всього кору.", equipment: "mat", motion: "plank" },
+      cr_1: { name: "1. Скручування на підлозі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і поперечний м'язи живота.", purpose: "Класична вправа для прямого м'яза живота.", anim: "crunch", angle: 0 },
+      cr_2: { name: "2. Скручування на похилій лаві", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи.", purpose: "Збільшує опір за рахунок кута нахилу.", anim: "crunch", angle: 0 },
+      cr_3: { name: "3. Підйом ніг лежачи", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Нижня частина прямого м'яза живота, поперечний м'яз.", purpose: "Зміцнює нижній відділ преса.", anim: "crunch", angle: 0 },
+      cr_4: { name: "4. Підйом колін у висі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи, хват.", purpose: "Ефективне навантаження на прес у висі.", anim: "crunch", angle: 0 },
+      cr_5: { name: "5. Підйом прямих ніг у висі", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи, кор.", purpose: "Складна вправа для сили м'язів живота.", anim: "crunch", angle: 0 },
+      cr_6: { name: "6. Скручування на верхньому блоці", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і косі м'язи живота.", purpose: "Точне дозування робочої ваги на прес.", anim: "crunch", angle: 0 },
+      cr_7: { name: "7. Скручування в тренажері", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота.", purpose: "Стабільне згинання корпусу у тренажері.", anim: "crunch", angle: 0 },
+      cr_8: { name: "8. Планка", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний, прямий і косі м'язи живота, стабілізатори.", purpose: "Розвиває глибокий м'язовий корсет.", anim: "plank", angle: 0 },
+      cr_9: { name: "9. Бічна планка", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, квадратний м'яз попереку.", purpose: "Зміцнює бічну стабільність корпусу.", anim: "plank", angle: 0 },
+      cr_10: { name: "10. Велосипед", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий та косі м'язи живота.", purpose: "Динамічне пропрацювання прямого і косих м'язів.", anim: "crunch", angle: 0 },
+      cr_11: { name: "11. Російські скручування", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, прямий м'яз.", purpose: "Ротаційна сила та витривалість косих м'язів.", anim: "crunch", angle: 0 },
+      cr_12: { name: "12. Альпініст (Mountain Climbers)", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий і поперечний м'язи живота, плечі, пульс.", purpose: "Динаміка кору та кардіонавантаження.", anim: "plank", angle: 0 },
+      cr_13: { name: "13. Вакуум живота", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний м'яз живота.", purpose: "Тренує глибокий поперечний м'яз.", anim: "plank", angle: 0 },
+      cr_14: { name: "14. Підйом колін в упорі на ліктях", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий м'яз живота, косі м'язи.", purpose: "Підйом колін без навантаження на хват.", anim: "crunch", angle: 0 },
+      cr_15: { name: "15. Торкання п'ят лежачи", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі та прямий м'язи живота.", purpose: "Бічне скорочення косих м'язів живота.", anim: "crunch", angle: 0 },
+      cr_16: { name: "16. Зворотні скручування", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Нижня частина прямого м'яза живота, поперечний м'яз.", purpose: "Підкручування таза вгору.", anim: "crunch", angle: 0 },
+      cr_17: { name: "17. Dead Bug", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Поперечний і прямий м'язи живота.", purpose: "Утримання нейтральної попереку при русі кінцівок.", anim: "crunch", angle: 0 },
+      cr_18: { name: "18. Pallof Press", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі та поперечний м'язи живота (антиротація).", purpose: "Жорсткість кору проти скручування.", anim: "plank", angle: 0 },
+      cr_19: { name: "19. Woodchopper у кросовері", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Косі м'язи живота, прямий м'яз, плечі.", purpose: "Діагональна силова робота косих м'язів.", anim: "row_pull", angle: 0 },
+      cr_20: { name: "20. Вправа з роликом для преса (Ab Wheel)", muscleGroup: "core", muscleLabel: "Прес (прямий, косі та поперечний м'язи живота)", trains: "Прямий, поперечний і косі м'язи живота, найширші.", purpose: "Потужне розтягнення та силова стабілізація кору.", anim: "plank", angle: 0 },
 
       // 8. ІКРИ (9)
-      cl_1: { name: "1. Підйом на носки стоячи", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Базова вправа для розвитку сили та об'єму ікр.", equipment: "rack", motion: "calf_motion" },
-      cl_2: { name: "2. Підйом на носки сидячи", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Камбалоподібний та литковий м'язи.", purpose: "Акцентовано навантажує камбалоподібний м'яз при зігнутому коліні.", equipment: "seat", motion: "calf_motion" },
-      cl_3: { name: "3. Підйом на носки в тренажері", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Зручна робота з прогресією ваги у спеціалізованому тренажері.", equipment: "seat", motion: "calf_motion" },
-      cl_4: { name: "4. Підйом на носки в Сміті", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Стабільна опора для безпечної роботи з важкою вагою.", equipment: "rack", motion: "calf_motion" },
-      cl_5: { name: "5. Підйом на носки з гантелями", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Доступний варіант для розвитку гомілки та рівноваги.", equipment: "rack", motion: "calf_motion" },
-      cl_6: { name: "6. Підйом на носки в жимі ногами", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Дозволяє легко регулювати вагу на платформі.", equipment: "leg_press_machine", motion: "calf_motion" },
-      cl_7: { name: "7. Підйом на носки на одній нозі", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи кожної ноги.", purpose: "Збільшує навантаження та вирівнює асиметрію гомілок.", equipment: "rack", motion: "calf_motion" },
-      cl_8: { name: "8. Підйом на носки на платформі", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи з глибоким розтягненням.", purpose: "П'ята опускається нижче рівня носка для повної амплітуди.", equipment: "rack", motion: "calf_motion" },
-      cl_9: { name: "9. Підйом на носки з паузою у верхній точці", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Пауза 1–2 сек вгорі прибирає інерцію ахіллового сухожилля.", equipment: "rack", motion: "calf_motion" },
+      cl_1: { name: "1. Підйом на носки стоячи", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Базова вправа для розвитку сили та об'єму ікр.", anim: "calf", angle: 0 },
+      cl_2: { name: "2. Підйом на носки сидячи", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Камбалоподібний та литковий м'язи.", purpose: "Акцент на камбалоподібний м'яз при зігнутому коліні.", anim: "calf", angle: 0 },
+      cl_3: { name: "3. Підйом на носки в тренажері", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Робота з прогресією ваги у тренажері.", anim: "calf", angle: 0 },
+      cl_4: { name: "4. Підйом на носки в Сміті", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Стабільна опора для важкої ваги.", anim: "calf", angle: 0 },
+      cl_5: { name: "5. Підйом на носки з гантелями", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Доступний варіант для гомілки та рівноваги.", anim: "calf", angle: 0 },
+      cl_6: { name: "6. Підйом на носки в жимі ногами", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Зручне регулювання ваги на платформі.", anim: "calf", angle: 0 },
+      cl_7: { name: "7. Підйом на носки на одній нозі", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи кожної ноги.", purpose: "Збільшує навантаження та вирівнює асиметрію.", anim: "calf", angle: 0 },
+      cl_8: { name: "8. Підйом на носки на платформі", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи з розтягненням.", purpose: "Повна амплітуда стопи.", anim: "calf", angle: 0 },
+      cl_9: { name: "9. Підйом на носки з паузою у верхній точці", muscleGroup: "calves", muscleLabel: "Ікри (литковий і камбалоподібний м'язи)", trains: "Литковий і камбалоподібний м'язи.", purpose: "Пауза 1–2 сек вгорі прибирає інерцію.", anim: "calf", angle: 0 },
 
       // 9. КАРДІОТРЕНУВАННЯ (10)
-      cd_1: { name: "1. Бігова доріжка", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Серцево-судинна система, квадрицепси, ікри, сідниці, кор.", purpose: "Розвиває аеробну витривалість та витрату калорій.", equipment: "cardio_tread", motion: "cardio_run" },
-      cd_2: { name: "2. Ходьба на біговій доріжці під нахилом", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, задня поверхня стегна, ікри, серцево-судинна система.", purpose: "Низькоударне кардіо з активним залученням сідниць і ніг.", equipment: "cardio_tread", motion: "cardio_run" },
-      cd_3: { name: "3. Велотренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Квадрицепси, сідниці, ікри, серцево-судинна система.", purpose: "Безпечне кардіо без ударного навантаження на суглоби.", equipment: "cardio_bike", motion: "cardio_cycle" },
-      cd_4: { name: "4. Еліптичний тренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ноги, сідниці, руки, плечі, серцево-судинна система.", purpose: "Плавний рух усього тіла для загальної витривалості.", equipment: "cardio_tread", motion: "cardio_run" },
-      cd_5: { name: "5. Гребний тренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Спина, ноги, руки, кор, серцево-судинна система.", purpose: "Комплексне кардіо та витривалість м'язів спини і ніг.", equipment: "cardio_bike", motion: "row_pull" },
-      cd_6: { name: "6. Степер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, квадрицепси, ікри, серцево-судинна система.", purpose: "Імітація підйому сходами для витривалості ніг і сідниць.", equipment: "cardio_tread", motion: "cardio_run" },
-      cd_7: { name: "7. Скакалка", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ікри, стопи, плечі, передпліччя, серцево-судинна система.", purpose: "Розвиває координацію, швидкість, пружність і витривалість.", equipment: "mat", motion: "cardio_jump" },
-      cd_8: { name: "8. Біг на вулиці", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ноги, сідниці, кор, серцево-судинна система.", purpose: "Природний біг для розвитку аеробної та темпової витривалості.", equipment: "mat", motion: "cardio_run" },
-      cd_9: { name: "9. Air Bike", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Руки, груди, спина, ноги, серцево-судинна система.", purpose: "Інтенсивне кардіо на все тіло з опором повітря.", equipment: "cardio_bike", motion: "cardio_cycle" },
-      cd_10: { name: "10. Сходовий тренажер (StairMaster)", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, квадрицепси, ікри, серцево-судинна система.", purpose: "Висока витрата енергії та витривалість нижньої частини тіла.", equipment: "cardio_tread", motion: "cardio_run" }
+      cd_1: { name: "1. Бігова доріжка", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Серцево-судинна система, квадрицепси, ікри, сідниці, кор.", purpose: "Аеробна витривалість та витрата калорій.", anim: "cardio_run", angle: 0 },
+      cd_2: { name: "2. Ходьба на біговій доріжці під нахилом", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, задня поверхня стегна, ікри, серцево-судинна система.", purpose: "Низькоударне кардіо з акцентом на сідниці і ноги.", anim: "cardio_run", angle: -12 },
+      cd_3: { name: "3. Велотренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Квадрицепси, сідниці, ікри, серцево-судинна система.", purpose: "Безпечне кардіо без ударного навантаження.", anim: "cardio_cycle", angle: 0 },
+      cd_4: { name: "4. Еліптичний тренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ноги, сідниці, руки, плечі, серцево-судинна система.", purpose: "Плавний рух усього тіла для витривалості.", anim: "cardio_run", angle: 0 },
+      cd_5: { name: "5. Гребний тренажер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Спина, ноги, руки, кор, серцево-судинна система.", purpose: "Комплексне кардіо та витривалість спини і ніг.", anim: "row_pull", angle: 0 },
+      cd_6: { name: "6. Степер", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, квадрицепси, ікри, серцево-судинна система.", purpose: "Імітація підйому сходами для витривалості ніг.", anim: "cardio_run", angle: 0 },
+      cd_7: { name: "7. Скакалка", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ікри, стопи, плечі, передпліччя, серцево-судинна система.", purpose: "Координація, швидкість, пружність і витривалість.", anim: "cardio_jump", angle: 0 },
+      cd_8: { name: "8. Біг на вулиці", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Ноги, сідниці, кор, серцево-судинна система.", purpose: "Природний біг для аеробної витривалості.", anim: "cardio_run", angle: 0 },
+      cd_9: { name: "9. Air Bike", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Руки, груди, спина, ноги, серцево-судинна система.", purpose: "Інтенсивне кардіо на все тіло.", anim: "cardio_cycle", angle: 0 },
+      cd_10: { name: "10. Сходовий тренажер (StairMaster)", muscleGroup: "cardio", muscleLabel: "Кардіотренування (серце, легені, ноги, кор)", trains: "Сідниці, квадрицепси, ікри, серцево-судинна система.", purpose: "Висока витрата енергії та витривалість ніг.", anim: "cardio_run", angle: 0 }
     };
 
     const STORAGE_KEYS = {
-      profile: 'gym_app_profile_v10',
-      logs: 'gym_app_logs_v10',
-      plan: 'gym_app_plan_v10'
+      profile: 'gym_app_profile_v11',
+      logs: 'gym_app_logs_v11',
+      plan: 'gym_app_plan_v11'
     };
 
     let profile = safeLoadJSON(STORAGE_KEYS.profile, null);
@@ -1141,7 +1133,7 @@
         initSelects();
         renderWorkoutLogs();
         renderAchievements();
-        init3DViewers();
+        init2DAnimators();
       }
     }
 
@@ -1220,7 +1212,7 @@
 
       document.getElementById('cab-nutrition-tip').innerHTML = `
         <div class="yellow-pill">💡 Ціль: ${profile.goal}</div>
-        <p class="sub-text">Зріст: <b>${profile.height} см</b> • Графік: <b>${profile.freq || 3}x/тиждень</b>. У базі доступно <b>${Object.keys(EXERCISES).length} вправ</b> по 9 категоріях.</p>
+        <p class="sub-text">Зріст: <b>${profile.height} см</b> • Графік: <b>${profile.freq || 3}x/тиждень</b>. У базі всі <b>${Object.keys(EXERCISES).length} вправ</b> по 9 категоріях.</p>
       `;
 
       document.getElementById('help-summary').textContent =
@@ -1269,11 +1261,11 @@
         renderMuscleGroupButtons();
         renderSelectedMuscleGroup();
         onCatalogExerciseChange();
-        resizeViewer('catalog');
+        resizeAnimCanvas('catalog');
       } else if (tab === 'workout') {
         onWorkoutExerciseChange();
         renderAchievements();
-        resizeViewer('workout');
+        resizeAnimCanvas('workout');
       } else if (tab === 'plan') {
         renderPlanList();
       }
@@ -1312,7 +1304,7 @@
         return `
           <button class="mg-ex-btn ${isSel ? 'selected' : ''}" onclick="pickExerciseFromGroup('${exId}')">
             <span>${ex.name}</span>
-            <span style="color:var(--yellow); font-weight:700;">3D ▶</span>
+            <span style="color:var(--yellow); font-weight:700;">2D ▶</span>
           </button>
         `;
       };
@@ -1362,12 +1354,16 @@
       renderMuscleGroupButtons();
       renderSelectedMuscleGroup();
 
+      const mgObj = MUSCLE_GROUPS.find(g => g.id === ex.muscleGroup);
+      const zEl = document.getElementById('cap-catalog-zone');
+      if (zEl && mgObj) zEl.textContent = mgObj.title;
+
       document.getElementById('catalog-info').innerHTML = `
         <div class="yellow-pill">🟡 Жовтим підсвічено: ${ex.muscleLabel}</div>
         <p class="desc-text"><b>Працюють:</b> ${ex.trains}</p>
         <p class="sub-text"><b>Для чого:</b> ${ex.purpose}</p>
       `;
-      setViewerExercise('catalog', id);
+      setAnimExercise('catalog', id);
     }
 
     function sendCatalogExerciseToWorkout() {
@@ -1420,6 +1416,10 @@
         ? `Останній запис: <b>${prevForEx.weight} × ${prevForEx.reps}</b>`
         : `Ще немає записів для цієї вправи.`;
 
+      const mgObj = MUSCLE_GROUPS.find(g => g.id === ex.muscleGroup);
+      const zEl = document.getElementById('cap-workout-zone');
+      if (zEl && mgObj) zEl.textContent = mgObj.title;
+
       document.getElementById('today-sets-chip').textContent = `Підходів: ${doneSets}/${targetSets}`;
       document.getElementById('workout-ex-meta').innerHTML = `
         <div class="yellow-pill">🟡 ${ex.muscleLabel}</div>
@@ -1427,7 +1427,7 @@
         <div class="sub-text">План: <b>${targetSets} × ${targetReps}</b> • ${lastHint}</div>
       `;
 
-      setViewerExercise('workout', id);
+      setAnimExercise('workout', id);
     }
 
     function saveWorkoutLog() {
@@ -1774,625 +1774,263 @@
       showToast(`Додано у «${key}»`);
     }
 
-    // === 3D-СИМУЛЯТОР З ОКРЕМИМИ СЦЕНАРІЯМИ ДЛЯ ГРУДЕЙ ТА КАРДІО ===
-    const viewers = {};
-    let autoRotate = true;
-    let dragState = { active: false, key: null, x: 0, y: 0 };
+    // === 2D АНІМАТОР НА CANVAS ===
+    const animState = {
+      playing: true,
+      phaseTime: 0,
+      catalogExId: 'ch_1',
+      workoutExId: 'ch_1'
+    };
 
-    function createSingleViewer(key, wrapId, canvasId) {
-      if (!window.THREE) return null;
-      const wrap = document.getElementById(wrapId);
-      const canvas = document.getElementById(canvasId);
-      if (!wrap || !canvas) return null;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x040404);
-
-      const w = Math.max(240, wrap.clientWidth || 300);
-      const h = Math.max(195, wrap.clientHeight || 255);
-
-      const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(1.65, 1.55, 3.85);
-      camera.lookAt(0, 1.0, 0);
-
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
-      keyLight.position.set(3.5, 6, 4);
-      scene.add(keyLight);
-      const fillLight = new THREE.DirectionalLight(0xdddddd, 0.45);
-      fillLight.position.set(-3, 3, -3);
-      scene.add(fillLight);
-      const rimLight = new THREE.PointLight(0xff1e1e, 1.35, 10);
-      rimLight.position.set(-2.2, 2.2, -1.8);
-      scene.add(rimLight);
-
-      const grid = new THREE.GridHelper(6, 14, 0xff1e1e, 0x1d1d1d);
-      scene.add(grid);
-
-      const root = new THREE.Group();
-      scene.add(root);
-
-      wrap.addEventListener('pointerdown', e => {
-        dragState = { active: true, key, x: e.clientX, y: e.clientY };
-      });
-
-      return {
-        key,
-        wrap,
-        scene,
-        camera,
-        renderer,
-        root,
-        rotY: 0.55,
-        rotX: 0.14,
-        motion: 'chest_flat_press',
-        rig: null
-      };
-    }
-
-    function setCameraPreset(key, preset) {
-      const v = viewers[key];
-      if (!v) return;
-      if (preset === 'iso') {
-        v.camera.position.set(1.65, 1.55, 3.85);
-        v.rotY = 0.55;
-        v.rotX = 0.14;
-      } else if (preset === 'front') {
-        v.camera.position.set(0, 1.35, 4.1);
-        v.rotY = 0;
-        v.rotX = 0.05;
-      } else if (preset === 'side') {
-        v.camera.position.set(4.1, 1.35, 0);
-        v.rotY = Math.PI / 2;
-        v.rotX = 0.05;
-      } else if (preset === 'top') {
-        v.camera.position.set(0, 4.3, 1.1);
-        v.rotY = 0;
-        v.rotX = 0.65;
-      }
-      v.camera.lookAt(0, 1.0, 0);
-    }
-
-    function disposeGroup(group) {
-      if (!group) return;
-      group.traverse(obj => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) {
-          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-          else obj.material.dispose();
-        }
-      });
-    }
-
-    function makeLimbSegment(len, rTop, rBot, mat) {
-      const g = new THREE.Group();
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), mat);
-      cyl.position.y = -len / 2;
-      const joint = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.08, 12, 12), mat);
-      g.add(cyl, joint);
-      return g;
-    }
-
-    function buildBarbellMesh(bodyMat, redMat, width = 1.75) {
-      const barGroup = new THREE.Group();
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, width, 12), bodyMat);
-      shaft.rotation.z = Math.PI / 2;
-      barGroup.add(shaft);
-
-      [-0.68, 0.68].forEach(xPos => {
-        const plateOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.055, 20), redMat);
-        plateOuter.rotation.z = Math.PI / 2;
-        plateOuter.position.x = xPos;
-        const plateInner = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.065, 18), bodyMat);
-        plateInner.rotation.z = Math.PI / 2;
-        plateInner.position.x = xPos * 0.88;
-        barGroup.add(plateOuter, plateInner);
-      });
-      return barGroup;
-    }
-
-    function buildExerciseRig(viewer, id) {
-      if (!viewer) return;
-      while (viewer.root.children.length > 0) {
-        const child = viewer.root.children[0];
-        disposeGroup(child);
-        viewer.root.remove(child);
-      }
-
-      const ex = EXERCISES[id] || EXERCISES.ch_1;
-      viewer.motion = ex.motion;
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.45 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.65 });
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xff1e1e, roughness: 0.38 });
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0x9e9e9e, metalness: 0.4, roughness: 0.35 });
-      const yellowMat = new THREE.MeshStandardMaterial({
-        color: 0xffd600,
-        emissive: 0xb38f00,
-        emissiveIntensity: 0.58,
-        roughness: 0.26
-      });
-
-      const isCardio = ex.muscleGroup === 'cardio';
-      const zoneMat = z => {
-        if (isCardio) return (z === 'legs' || z === 'core') ? yellowMat : skinMat;
-        return ex.muscleGroup === z ? yellowMat : skinMat;
-      };
-
-      const rootBody = new THREE.Group();
-      rootBody.position.set(0, 0.92, 0);
-
-      const pelvis = new THREE.Mesh(
-        new THREE.BoxGeometry(0.46, 0.2, 0.25),
-        ex.muscleGroup === 'glutes' ? yellowMat : zoneMat('core')
-      );
-      rootBody.add(pelvis);
-
-      const spinePivot = new THREE.Group();
-      spinePivot.position.set(0, 0.1, 0);
-      rootBody.add(spinePivot);
-
-      const absBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.23), zoneMat('core'));
-      absBox.position.set(0, 0.12, 0);
-      spinePivot.add(absBox);
-
-      const chestBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.32, 0.27), zoneMat('chest'));
-      chestBox.position.set(0, 0.38, 0.01);
-      spinePivot.add(chestBox);
-
-      const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.3, 0.05), zoneMat('back'));
-      backPlate.position.set(0, 0.38, -0.14);
-      spinePivot.add(backPlate);
-
-      const headPivot = new THREE.Group();
-      headPivot.position.set(0, 0.57, 0.02);
-      spinePivot.add(headPivot);
-
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.1, 12), skinMat);
-      neck.position.y = 0.04;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), skinMat);
-      head.position.y = 0.18;
-      headPivot.add(neck, head);
-
-      const shLPivot = new THREE.Group();
-      shLPivot.position.set(-0.34, 0.48, 0);
-      const shCapL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), zoneMat('shoulders'));
-      shLPivot.add(shCapL);
-      const upperArmL = makeLimbSegment(0.29, 0.068, 0.058, zoneMat('arms'));
-      shLPivot.add(upperArmL);
-      const elbowLPivot = new THREE.Group();
-      elbowLPivot.position.set(0, -0.29, 0);
-      const foreArmL = makeLimbSegment(0.27, 0.055, 0.045, zoneMat('arms'));
-      elbowLPivot.add(foreArmL);
-      shLPivot.add(elbowLPivot);
-      spinePivot.add(shLPivot);
-
-      const shRPivot = new THREE.Group();
-      shRPivot.position.set(0.34, 0.48, 0);
-      const shCapR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), zoneMat('shoulders'));
-      shRPivot.add(shCapR);
-      const upperArmR = makeLimbSegment(0.29, 0.068, 0.058, zoneMat('arms'));
-      shRPivot.add(upperArmR);
-      const elbowRPivot = new THREE.Group();
-      elbowRPivot.position.set(0, -0.29, 0);
-      const foreArmR = makeLimbSegment(0.27, 0.055, 0.045, zoneMat('arms'));
-      elbowRPivot.add(foreArmR);
-      shRPivot.add(elbowRPivot);
-      spinePivot.add(shRPivot);
-
-      const hipLPivot = new THREE.Group();
-      hipLPivot.position.set(-0.15, -0.09, 0);
-      const thighL = makeLimbSegment(0.44, 0.095, 0.075, zoneMat('legs'));
-      hipLPivot.add(thighL);
-      const kneeLPivot = new THREE.Group();
-      kneeLPivot.position.set(0, -0.44, 0);
-      const shinL = makeLimbSegment(0.41, 0.068, 0.05, zoneMat('calves'));
-      kneeLPivot.add(shinL);
-      const footL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.24), darkMat);
-      footL.position.set(0, -0.42, 0.06);
-      kneeLPivot.add(footL);
-      hipLPivot.add(kneeLPivot);
-      rootBody.add(hipLPivot);
-
-      const hipRPivot = new THREE.Group();
-      hipRPivot.position.set(0.15, -0.09, 0);
-      const thighR = makeLimbSegment(0.44, 0.095, 0.075, zoneMat('legs'));
-      hipRPivot.add(thighR);
-      const kneeRPivot = new THREE.Group();
-      kneeRPivot.position.set(0, -0.44, 0);
-      const shinR = makeLimbSegment(0.41, 0.068, 0.05, zoneMat('calves'));
-      kneeRPivot.add(shinR);
-      const footR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.24), darkMat);
-      footR.position.set(0, -0.42, 0.06);
-      kneeRPivot.add(footR);
-      hipRPivot.add(kneeRPivot);
-      rootBody.add(hipRPivot);
-
-      const machine = new THREE.Group();
-      const movingProp = new THREE.Group();
-
-      if (ex.equipment === 'bench_flat' || ex.equipment === 'bench_inc' || ex.equipment === 'bench_dec') {
-        const tilt = ex.equipment === 'bench_inc' ? -0.35 : (ex.equipment === 'bench_dec' ? 0.28 : 0);
-        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.11, 1.55), darkMat);
-        pad.position.set(0, 0.48, 0);
-        pad.rotation.x = tilt;
-        const legA = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.08), redMat);
-        legA.position.set(0, 0.24, 0.58);
-        const legB = legA.clone();
-        legB.position.z = -0.58;
-        machine.add(pad, legA, legB);
-
-        if (ex.motion === 'hip_thrust_motion') {
-          rootBody.position.set(0, 0.48, 0.35);
-          spinePivot.rotation.x = -0.35;
-          hipLPivot.rotation.x = -1.25;
-          hipRPivot.rotation.x = -1.25;
-          kneeLPivot.rotation.x = 1.1;
-          kneeRPivot.rotation.x = 1.1;
-
-          const bb = buildBarbellMesh(steelMat, redMat, 1.65);
-          movingProp.add(bb);
-          movingProp.position.set(0, 0.62, 0.48);
-        } else {
-          rootBody.rotation.x = -Math.PI / 2 + tilt * 0.5;
-          rootBody.position.set(0, 0.63, 0.42);
-          hipLPivot.rotation.x = 1.15;
-          hipRPivot.rotation.x = 1.15;
-          kneeLPivot.rotation.x = -1.2;
-          kneeRPivot.rotation.x = -1.2;
-
-          if (ex.motion === 'chest_flat_press' || ex.motion === 'chest_inc_press' || ex.motion === 'chest_dec_press' || ex.motion === 'tricep_ext') {
-            const bb = buildBarbellMesh(steelMat, redMat, 1.72);
-            movingProp.add(bb);
-            movingProp.position.set(0, 1.12, -0.35);
-          } else {
-            const dbL = buildBarbellMesh(steelMat, redMat, 0.34);
-            dbL.position.set(-0.36, 0, 0);
-            const dbR = buildBarbellMesh(steelMat, redMat, 0.34);
-            dbR.position.set(0.36, 0, 0);
-            movingProp.add(dbL, dbR);
-            movingProp.position.set(0, 1.08, -0.32);
-          }
-        }
-      } else if (ex.equipment === 'cable_cross') {
-        const towerL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.25, 0.1), darkMat);
-        towerL.position.set(-1.05, 1.12, 0);
-        const towerR = towerL.clone();
-        towerR.position.x = 1.05;
-        const topBridge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.1), redMat);
-        topBridge.position.set(0, 2.2, 0);
-        machine.add(towerL, towerR, topBridge);
-
-        const handleL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), redMat);
-        handleL.position.set(-0.65, 1.35, 0.35);
-        const handleR = handleL.clone();
-        handleR.position.x = 0.65;
-        movingProp.add(handleL, handleR);
-      } else if (ex.equipment === 'lat_machine') {
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.35, 0.14), darkMat);
-        tower.position.set(0, 1.17, -0.55);
-        const topArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.68), redMat);
-        topArm.position.set(0, 2.26, -0.22);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.52), darkMat);
-        seat.position.set(0, 0.52, 0.05);
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 0.1), darkMat);
-        post.position.set(0, 0.26, 0.05);
-        machine.add(tower, topArm, seat, post);
-
-        rootBody.position.set(0, 0.62, 0.05);
-        hipLPivot.rotation.x = -Math.PI / 2;
-        hipRPivot.rotation.x = -Math.PI / 2;
-        kneeLPivot.rotation.x = Math.PI / 2;
-        kneeRPivot.rotation.x = Math.PI / 2;
-
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 10), redMat);
-        bar.rotation.z = Math.PI / 2;
-        movingProp.add(bar);
-        movingProp.position.set(0, 1.9, 0.18);
-      } else if (ex.equipment === 'rack') {
-        const pL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.15, 0.08), redMat);
-        pL.position.set(-0.74, 1.07, -0.35);
-        const pR = pL.clone();
-        pR.position.x = 0.74;
-        machine.add(pL, pR);
-
-        if (ex.motion === 'bent_row' || ex.motion === 'rdl_motion') {
-          spinePivot.rotation.x = 0.72;
-          const bb = buildBarbellMesh(steelMat, redMat, 1.68);
-          movingProp.add(bb);
-          movingProp.position.set(0, 0.72, 0.25);
-        } else {
-          const bb = buildBarbellMesh(steelMat, redMat, 1.72);
-          movingProp.add(bb);
-          movingProp.position.set(0, 1.48, 0.06);
-        }
-      } else if (ex.equipment === 'leg_press_machine') {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 1.5), darkMat);
-        frame.position.set(0, 0.45, 0);
-        const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.7, 0.1), darkMat);
-        backRest.position.set(0, 0.78, -0.45);
-        backRest.rotation.x = -0.35;
-        machine.add(frame, backRest);
-
-        rootBody.position.set(0, 0.58, -0.15);
-        rootBody.rotation.x = -0.45;
-        hipLPivot.rotation.x = -0.85;
-        hipRPivot.rotation.x = -0.85;
-        kneeLPivot.rotation.x = 1.25;
-        kneeRPivot.rotation.x = 1.25;
-
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.54, 0.08), redMat);
-        plate.position.set(0, 0.95, 0.85);
-        plate.rotation.x = -0.45;
-        movingProp.add(plate);
-      } else if (ex.equipment === 'mat') {
-        const matMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 1.85), darkMat);
-        matMesh.position.set(0, 0.02, 0);
-        machine.add(matMesh);
-
-        if (ex.motion === 'pushup_floor' || ex.motion === 'plank') {
-          rootBody.rotation.x = -Math.PI / 2;
-          rootBody.position.set(0, 0.34, 0.25);
-          shLPivot.rotation.x = 0.9;
-          shRPivot.rotation.x = 0.9;
-          elbowLPivot.rotation.x = -1.3;
-          elbowRPivot.rotation.x = -1.3;
-        } else if (ex.motion === 'crunch_motion') {
-          rootBody.rotation.x = -Math.PI / 2;
-          rootBody.position.set(0, 0.16, 0.25);
-          hipLPivot.rotation.x = 1.1;
-          hipRPivot.rotation.x = 1.1;
-          kneeLPivot.rotation.x = -1.2;
-          kneeRPivot.rotation.x = -1.2;
-        }
-      } else if (ex.equipment === 'cardio_tread') {
-        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 1.75), darkMat);
-        belt.position.set(0, 0.12, 0);
-        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.25, 0.06), redMat);
-        railL.position.set(-0.36, 0.72, 0.72);
-        const railR = railL.clone();
-        railR.position.x = 0.36;
-        machine.add(belt, railL, railR);
-      } else if (ex.equipment === 'cardio_bike') {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.75, 1.1), redMat);
-        frame.position.set(0, 0.42, 0);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.32), darkMat);
-        seat.position.set(0, 0.78, -0.25);
-        machine.add(frame, seat);
-        rootBody.position.set(0, 0.88, -0.22);
-        hipLPivot.rotation.x = -Math.PI / 2;
-        hipRPivot.rotation.x = -Math.PI / 2;
-      } else {
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.1, 0.56), darkMat);
-        seat.position.set(0, 0.52, 0);
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.52, 0.1), darkMat);
-        leg.position.set(0, 0.26, 0);
-        machine.add(seat, leg);
-
-        rootBody.position.set(0, 0.62, 0);
-        hipLPivot.rotation.x = -Math.PI / 2;
-        hipRPivot.rotation.x = -Math.PI / 2;
-        kneeLPivot.rotation.x = Math.PI / 2;
-        kneeRPivot.rotation.x = Math.PI / 2;
-
-        const dbL = buildBarbellMesh(steelMat, redMat, 0.32);
-        const dbR = buildBarbellMesh(steelMat, redMat, 0.32);
-        movingProp.add(dbL, dbR);
-        movingProp.position.set(0, 1.25, 0.25);
-      }
-
-      viewer.rig = {
-        rootBody, spinePivot, headPivot, shLPivot, shRPivot,
-        elbowLPivot, elbowRPivot, hipLPivot, hipRPivot, kneeLPivot, kneeRPivot, movingProp
-      };
-
-      viewer.root.add(machine, rootBody, movingProp);
-    }
-
-    function init3DViewers() {
-      if (viewers.catalog || viewers.workout) return;
-      viewers.catalog = createSingleViewer('catalog', 'wrap-catalog-3d', 'canvas-catalog-3d');
-      viewers.workout = createSingleViewer('workout', 'wrap-workout-3d', 'canvas-workout-3d');
-
-      window.addEventListener('pointerup', () => {
-        dragState.active = false;
-        dragState.key = null;
-      });
-
-      window.addEventListener('pointermove', e => {
-        if (!dragState.active || !dragState.key) return;
-        const v = viewers[dragState.key];
-        if (!v) return;
-        v.rotY += (e.clientX - dragState.x) * 0.012;
-        v.rotX = Math.max(-0.5, Math.min(0.85, v.rotX + (e.clientY - dragState.y) * 0.008));
-        dragState.x = e.clientX;
-        dragState.y = e.clientY;
-      });
-
+    function init2DAnimators() {
+      resizeAnimCanvas('catalog');
+      resizeAnimCanvas('workout');
       window.addEventListener('resize', () => {
-        resizeViewer('catalog');
-        resizeViewer('workout');
+        resizeAnimCanvas('catalog');
+        resizeAnimCanvas('workout');
       });
-
-      buildExerciseRig(viewers.catalog, document.getElementById('ex-catalog-select').value);
-      buildExerciseRig(viewers.workout, document.getElementById('workout-ex-select').value);
-      render3DFrame();
+      requestAnimationFrame(loop2DAnimations);
     }
 
-    function setViewerExercise(key, id) {
-      const v = viewers[key];
-      if (!v) return;
-      buildExerciseRig(v, id);
-      resizeViewer(key);
+    function resizeAnimCanvas(key) {
+      const wrap = document.getElementById(key === 'catalog' ? 'wrap-catalog-2d' : 'wrap-workout-2d');
+      const canvas = document.getElementById(key === 'catalog' ? 'canvas-catalog-2d' : 'canvas-workout-2d');
+      if (!wrap || !canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, wrap.clientWidth || 300);
+      const h = Math.max(180, wrap.clientHeight || 215);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function resizeViewer(key) {
-      const v = viewers[key];
-      if (!v || !v.wrap || !v.renderer) return;
-      const w = Math.max(240, v.wrap.clientWidth || 300);
-      const h = Math.max(195, v.wrap.clientHeight || 255);
-      v.camera.aspect = w / h;
-      v.camera.updateProjectionMatrix();
-      v.renderer.setSize(w, h);
+    function setAnimExercise(key, id) {
+      if (key === 'catalog') animState.catalogExId = id;
+      else animState.workoutExId = id;
+      resizeAnimCanvas(key);
     }
 
-    function toggleAutoRotate() {
-      autoRotate = !autoRotate;
-      const text = autoRotate ? 'Авто: ON' : 'Авто: OFF';
-      ['rot-catalog', 'rot-workout'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.textContent = text;
+    function toggleAnimPlay() {
+      animState.playing = !animState.playing;
+      const label = animState.playing ? 'Пауза' : 'Старт';
+      ['btn-play-catalog', 'btn-play-workout'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = label;
       });
     }
 
-    function updateViewerMotion(v, t) {
-      if (!v || !v.rig) return;
-      const r = v.rig;
-      const s = (Math.sin(t) + 1) * 0.5;
+    function drawSegment(ctx, x1, y1, x2, y2, width, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-      if (v.motion === 'chest_flat_press' || v.motion === 'chest_inc_press' || v.motion === 'chest_dec_press' || v.motion === 'chest_db_press') {
-        r.shLPivot.rotation.x = -0.35 - s * 0.45;
-        r.shRPivot.rotation.x = -0.35 - s * 0.45;
-        r.elbowLPivot.rotation.x = -1.35 + s * 1.15;
-        r.elbowRPivot.rotation.x = -1.35 + s * 1.15;
-        if (r.movingProp) r.movingProp.position.y = 0.88 + s * 0.36;
-      } else if (v.motion === 'chest_fly_arms') {
-        r.shLPivot.rotation.z = -0.78 + s * 0.68;
-        r.shRPivot.rotation.z = 0.78 - s * 0.68;
-        r.elbowLPivot.rotation.x = -0.32;
-        r.elbowRPivot.rotation.x = -0.32;
-      } else if (v.motion === 'cable_mid_fly') {
-        r.shLPivot.rotation.z = -0.75 + s * 0.72;
-        r.shRPivot.rotation.z = 0.75 - s * 0.72;
-        if (r.movingProp) r.movingProp.children.forEach((h, idx) => { h.position.x = (idx === 0 ? -0.65 : 0.65) * (1 - s * 0.65); });
-      } else if (v.motion === 'cable_high_to_low') {
-        r.shLPivot.rotation.z = -0.8 + s * 0.75;
-        r.shRPivot.rotation.z = 0.8 - s * 0.75;
-        r.shLPivot.rotation.x = -0.8 + s * 0.75;
-        r.shRPivot.rotation.x = -0.8 + s * 0.75;
-      } else if (v.motion === 'cable_low_to_high') {
-        r.shLPivot.rotation.z = -0.75 + s * 0.72;
-        r.shRPivot.rotation.z = 0.75 - s * 0.72;
-        r.shLPivot.rotation.x = 0.4 - s * 1.35;
-        r.shRPivot.rotation.x = 0.4 - s * 1.35;
-      } else if (v.motion === 'pushup_floor') {
-        r.rootBody.position.y = 0.34 - s * 0.14;
-        r.elbowLPivot.rotation.x = -1.3 - s * 0.4;
-        r.elbowRPivot.rotation.x = -1.3 - s * 0.4;
-      } else if (v.motion === 'pullover_arc') {
-        r.shLPivot.rotation.x = -1.6 + s * 1.25;
-        r.shRPivot.rotation.x = -1.6 + s * 1.25;
-        r.elbowLPivot.rotation.x = -0.25;
-        r.elbowRPivot.rotation.x = -0.25;
-      } else if (v.motion === 'squat') {
-        r.rootBody.position.y = 0.92 - s * 0.34;
-        r.spinePivot.rotation.x = s * 0.35;
-        r.hipLPivot.rotation.x = -s * 1.15;
-        r.hipRPivot.rotation.x = -s * 1.15;
-        r.kneeLPivot.rotation.x = s * 1.45;
-        r.kneeRPivot.rotation.x = s * 1.45;
-        if (r.movingProp) r.movingProp.position.y = 1.48 - s * 0.34;
-      } else if (v.motion === 'lat_pull') {
-        r.shLPivot.rotation.x = -2.4 + s * 1.65;
-        r.shRPivot.rotation.x = -2.4 + s * 1.65;
-        r.elbowLPivot.rotation.x = -0.15 - s * 1.1;
-        r.elbowRPivot.rotation.x = -0.15 - s * 1.1;
-        if (r.movingProp) r.movingProp.position.y = 1.95 - s * 0.58;
-      } else if (v.motion === 'row_pull' || v.motion === 'bent_row') {
-        r.shLPivot.rotation.x = -0.75 + s * 0.85;
-        r.shRPivot.rotation.x = -0.75 + s * 0.85;
-        r.elbowLPivot.rotation.x = -0.2 - s * 1.1;
-        r.elbowRPivot.rotation.x = -0.2 - s * 1.1;
-      } else if (v.motion === 'shoulder_press') {
-        r.shLPivot.rotation.x = -0.5 - s * 2.1;
-        r.shRPivot.rotation.x = -0.5 - s * 2.1;
-        r.elbowLPivot.rotation.x = -1.45 + s * 1.25;
-        r.elbowRPivot.rotation.x = -1.45 + s * 1.25;
-      } else if (v.motion === 'lat_raise_motion') {
-        r.shLPivot.rotation.z = -0.15 - s * 1.25;
-        r.shRPivot.rotation.z = 0.15 + s * 1.25;
-      } else if (v.motion === 'bicep_curl') {
-        r.shLPivot.rotation.x = -0.15;
-        r.shRPivot.rotation.x = -0.15;
-        r.elbowLPivot.rotation.x = -0.15 - s * 1.75;
-        r.elbowRPivot.rotation.x = -0.15 - s * 1.75;
-      } else if (v.motion === 'tricep_ext') {
-        r.shLPivot.rotation.x = -2.2;
-        r.shRPivot.rotation.x = -2.2;
-        r.elbowLPivot.rotation.x = -1.5 + s * 1.3;
-        r.elbowRPivot.rotation.x = -1.5 + s * 1.3;
-      } else if (v.motion === 'hip_thrust_motion') {
-        r.rootBody.position.y = 0.42 + s * 0.24;
-        r.hipLPivot.rotation.x = -1.35 + s * 1.1;
-        r.hipRPivot.rotation.x = -1.35 + s * 1.1;
-        r.kneeLPivot.rotation.x = 1.2 - s * 0.65;
-        r.kneeRPivot.rotation.x = 1.2 - s * 0.65;
-      } else if (v.motion === 'rdl_motion' || v.motion === 'hyperext_motion') {
-        r.spinePivot.rotation.x = 0.85 - s * 0.75;
-        r.hipLPivot.rotation.x = -0.75 + s * 0.65;
-        r.hipRPivot.rotation.x = -0.75 + s * 0.65;
-      } else if (v.motion === 'crunch_motion') {
-        r.spinePivot.rotation.x = -0.1 - s * 0.55;
-        r.headPivot.rotation.x = -0.2 - s * 0.35;
-      } else if (v.motion === 'calf_motion') {
-        r.rootBody.position.y = 0.92 + s * 0.08;
-        r.kneeLPivot.rotation.x = -s * 0.18;
-        r.kneeRPivot.rotation.x = -s * 0.18;
-      } else if (v.motion === 'dips') {
-        r.rootBody.position.y = 0.92 - s * 0.25;
-        r.elbowLPivot.rotation.x = -s * 1.1;
-        r.elbowRPivot.rotation.x = -s * 1.1;
-      } else if (v.motion === 'shrug_motion') {
-        r.shLPivot.position.y = 0.48 + s * 0.08;
-        r.shRPivot.position.y = 0.48 + s * 0.08;
-      } else if (v.motion === 'leg_press_motion') {
-        r.hipLPivot.rotation.x = -0.95 + s * 0.65;
-        r.hipRPivot.rotation.x = -0.95 + s * 0.65;
-        r.kneeLPivot.rotation.x = 1.35 - s * 1.05;
-        r.kneeRPivot.rotation.x = 1.35 - s * 1.05;
-      } else if (v.motion === 'leg_curl_motion') {
-        r.kneeLPivot.rotation.x = -s * 1.45;
-        r.kneeRPivot.rotation.x = -s * 1.45;
-      } else if (v.motion === 'plank') {
-        r.rootBody.position.y = 0.34 + Math.sin(t * 1.5) * 0.015;
-      } else if (v.motion === 'cardio_run' || v.motion === 'cardio_cycle') {
-        const w1 = Math.sin(t * 2.2);
-        const w2 = Math.sin(t * 2.2 + Math.PI);
-        r.hipLPivot.rotation.x = w1 * 0.7;
-        r.hipRPivot.rotation.x = w2 * 0.7;
-        r.kneeLPivot.rotation.x = Math.max(0, -w1) * 1.1;
-        r.kneeRPivot.rotation.x = Math.max(0, -w2) * 1.1;
-        r.shLPivot.rotation.x = w2 * 0.6;
-        r.shRPivot.rotation.x = w1 * 0.6;
-      } else if (v.motion === 'cardio_jump') {
-        r.rootBody.position.y = 0.92 + Math.abs(Math.sin(t * 2.4)) * 0.22;
-        r.elbowLPivot.rotation.x = -0.9 + Math.sin(t * 2.4) * 0.25;
-        r.elbowRPivot.rotation.x = -0.9 - Math.sin(t * 2.4) * 0.25;
+    function renderExercise2D(canvasId, phaseCapId, exId, s) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#040404';
+      ctx.fillRect(0, 0, w, h);
+
+      // Легка сітка фону
+      ctx.strokeStyle = 'rgba(255, 30, 30, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 28) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+
+      const floorY = h - 34;
+      drawSegment(ctx, 16, floorY, w - 16, floorY, 2.5, '#ff1e1e');
+
+      const ex = EXERCISES[exId] || EXERCISES.ch_1;
+      const isChest = ex.muscleGroup === 'chest';
+      const isBack = ex.muscleGroup === 'back';
+      const isShoulders = ex.muscleGroup === 'shoulders';
+      const isArms = ex.muscleGroup === 'arms';
+      const isLegsOrGlutes = ex.muscleGroup === 'legs' || ex.muscleGroup === 'glutes';
+      const isCore = ex.muscleGroup === 'core';
+      const isCalves = ex.muscleGroup === 'calves';
+      const isCardio = ex.muscleGroup === 'cardio';
+
+      const bodyCol = '#e2e2e2';
+      const targetCol = '#ffd600';
+      const accentCol = '#ff1e1e';
+
+      const phaseLabel = document.getElementById(phaseCapId);
+      if (phaseLabel) {
+        phaseLabel.textContent = s > 0.5 ? 'Фаза: зусилля / скорочення' : 'Фаза: розтягнення / старт';
+      }
+
+      const cx = w * 0.5;
+
+      if (ex.anim === 'chest_press' || ex.anim === 'chest_fly' || ex.anim === 'pullover') {
+        // Атлет лежить на лаві в профіль
+        const tiltRad = ((ex.angle || 0) * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(cx, floorY - 36);
+        ctx.rotate(tiltRad);
+
+        // Лава
+        drawSegment(ctx, -65, 10, 65, 10, 8, '#333333');
+        drawSegment(ctx, -45, 10, -45, 34, 5, accentCol);
+        drawSegment(ctx, 45, 10, 45, 34, 5, accentCol);
+
+        // Тулуб і груди (підсвічуються жовтим для грудей)
+        const hipX = -32, hipY = 0;
+        const shX = 24, shY = -2;
+        drawSegment(ctx, hipX, hipY, shX, shY, 12, isChest ? targetCol : bodyCol);
+
+        // Голова
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath();
+        ctx.arc(38, -8, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ноги на підлозі
+        drawSegment(ctx, hipX, hipY, -62, 16, 9, bodyCol);
+        drawSegment(ctx, -62, 16, -66, 34, 8, bodyCol);
+
+        // Рука та снаряд
+        let handX, handY;
+        if (ex.anim === 'pullover') {
+          const arcAngle = -2.5 + s * 1.8;
+          handX = shX + Math.cos(arcAngle) * 34;
+          handY = shY + Math.sin(arcAngle) * 34;
+          drawSegment(ctx, shX, shY, handX, handY, 7, bodyCol);
+          ctx.fillStyle = accentCol;
+          ctx.beginPath();
+          ctx.arc(handX, handY, 8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const pushLift = s * 28;
+          const elbowX = shX + 6;
+          const elbowY = shY - 12 - pushLift * 0.45;
+          handX = shX + 12;
+          handY = shY - 26 - pushLift;
+          drawSegment(ctx, shX, shY, elbowX, elbowY, 7, bodyCol);
+          drawSegment(ctx, elbowX, elbowY, handX, handY, 7, bodyCol);
+
+          // Штанга / гантель
+          drawSegment(ctx, handX - 18, handY, handX + 18, handY, 5, accentCol);
+          ctx.fillStyle = targetCol;
+          ctx.beginPath();
+          ctx.arc(handX, handY, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      } else if (ex.anim === 'cable_mid' || ex.anim === 'cable_high_low' || ex.anim === 'cable_low_high') {
+        // Кросовер фронтально: дві руки зводяться до центру
+        const startY = ex.anim === 'cable_high_low' ? floorY - 120 : (ex.anim === 'cable_low_high' ? floorY - 42 : floorY - 86);
+        const endY = ex.anim === 'cable_low_high' ? floorY - 92 : floorY - 76;
+        const curY = startY + (endY - startY) * s;
+        const spreadX = 68 - s * 46;
+
+        // Стійки кросовера
+        drawSegment(ctx, cx - 88, floorY, cx - 88, floorY - 135, 5, '#3a3a3a');
+        drawSegment(ctx, cx + 88, floorY, cx + 88, floorY - 135, 5, '#3a3a3a');
+
+        // Тіло
+        drawSegment(ctx, cx, floorY - 46, cx, floorY - 96, 14, isChest ? targetCol : bodyCol);
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath(); ctx.arc(cx, floorY - 110, 9, 0, Math.PI * 2); ctx.fill();
+        drawSegment(ctx, cx - 8, floorY - 46, cx - 14, floorY, 8, bodyCol);
+        drawSegment(ctx, cx + 8, floorY - 46, cx + 14, floorY, 8, bodyCol);
+
+        // Руки і троси
+        drawSegment(ctx, cx - 14, floorY - 90, cx - spreadX, curY, 7, isChest ? targetCol : bodyCol);
+        drawSegment(ctx, cx + 14, floorY - 90, cx + spreadX, curY, 7, isChest ? targetCol : bodyCol);
+        drawSegment(ctx, cx - 88, startY, cx - spreadX, curY, 2, accentCol);
+        drawSegment(ctx, cx + 88, startY, cx + spreadX, curY, 2, accentCol);
+      } else if (ex.anim === 'pushup' || ex.anim === 'plank') {
+        const dipY = ex.anim === 'pushup' ? s * 22 : Math.sin(s * Math.PI) * 3;
+        const shX = cx + 32, shY = floorY - 44 + dipY;
+        const hipX = cx - 34, hipY = floorY - 42 + dipY * 0.7;
+
+        drawSegment(ctx, hipX, hipY, shX, shY, 12, isCore ? targetCol : (isChest ? targetCol : bodyCol));
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath(); ctx.arc(shX + 14, shY - 6, 8.5, 0, Math.PI * 2); ctx.fill();
+        drawSegment(ctx, hipX, hipY, hipX - 36, floorY, 9, bodyCol);
+        drawSegment(ctx, shX, shY, shX - 6, floorY, 7, bodyCol);
+      } else if (ex.anim === 'squat' || ex.anim === 'hip_thrust' || ex.anim === 'hinge' || ex.anim === 'leg_curl' || ex.anim === 'calf') {
+        const drop = ex.anim === 'squat' ? s * 34 : 0;
+        const hipX = cx, hipY = floorY - 58 + drop;
+        const shX = cx + (ex.anim === 'hinge' ? 24 * s : 4), shY = hipY - (ex.anim === 'hinge' ? 34 : 44);
+
+        if (ex.anim === 'hip_thrust') {
+          const thrustLift = s * 24;
+          drawSegment(ctx, cx - 22, floorY - 14 - thrustLift, cx + 22, floorY - 18 - thrustLift * 0.5, 12, isLegsOrGlutes ? targetCol : bodyCol);
+          drawSegment(ctx, cx + 22, floorY - 18 - thrustLift * 0.5, cx + 48, floorY, 9, isLegsOrGlutes ? targetCol : bodyCol);
+        } else {
+          const kneeX = hipX + (ex.anim === 'squat' ? 18 * s : 6);
+          const kneeY = hipY + 26 - drop * 0.35;
+          drawSegment(ctx, hipX, hipY, kneeX, kneeY, 10, isLegsOrGlutes ? targetCol : bodyCol);
+          drawSegment(ctx, kneeX, kneeY, hipX, floorY - (ex.anim === 'calf' ? s * 10 : 0), 9, isCalves ? targetCol : bodyCol);
+          drawSegment(ctx, hipX, hipY, shX, shY, 13, isBack ? targetCol : bodyCol);
+          ctx.fillStyle = bodyCol;
+          ctx.beginPath(); ctx.arc(shX + 4, shY - 12, 8.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Вертикальні / силові / кардіо рухи
+        const lift = s * 26;
+        const hipX = cx, hipY = floorY - 58;
+        const shX = cx, shY = floorY - 104;
+        const swing = Math.sin(s * Math.PI * 2) * 18;
+
+        drawSegment(ctx, hipX, hipY, shX, shY, 13, isBack ? targetCol : (isCore ? targetCol : bodyCol));
+        ctx.fillStyle = bodyCol;
+        ctx.beginPath(); ctx.arc(shX, shY - 13, 8.5, 0, Math.PI * 2); ctx.fill();
+
+        if (isCardio) {
+          drawSegment(ctx, hipX, hipY, hipX + swing, floorY, 9, targetCol);
+          drawSegment(ctx, hipX, hipY, hipX - swing, floorY, 9, targetCol);
+          drawSegment(ctx, shX, shY, shX - swing * 0.8, shY + 26, 7, bodyCol);
+          drawSegment(ctx, shX, shY, shX + swing * 0.8, shY + 26, 7, bodyCol);
+        } else {
+          drawSegment(ctx, hipX - 6, hipY, hipX - 10, floorY, 9, bodyCol);
+          drawSegment(ctx, hipX + 6, hipY, hipX + 10, floorY, 9, bodyCol);
+
+          let handY = shY + 24 - lift;
+          let handX = shX + 16;
+          if (ex.anim === 'lat_raise') {
+            handX = shX + 16 + s * 28;
+            handY = shY + 22 - s * 22;
+          } else if (ex.anim === 'pull_down') {
+            handY = shY - 28 + s * 34;
+          } else if (ex.anim === 'overhead_press') {
+            handY = shY - 8 - s * 34;
+          }
+
+          drawSegment(ctx, shX, shY, handX, handY, 7, (isArms || isShoulders) ? targetCol : bodyCol);
+          drawSegment(ctx, handX - 14, handY, handX + 14, handY, 4.5, accentCol);
+        }
       }
     }
 
-    function render3DFrame() {
-      requestAnimationFrame(render3DFrame);
-      const t = performance.now() * 0.0032;
-
-      const activeViewerKey = currentTab === 'exercises' ? 'catalog' : (currentTab === 'workout' ? 'workout' : null);
-      if (!activeViewerKey) return;
-
-      const v = viewers[activeViewerKey];
-      if (!v) return;
-
-      if (autoRotate && !(dragState.active && dragState.key === activeViewerKey)) {
-        v.rotY += 0.007;
+    function loop2DAnimations() {
+      requestAnimationFrame(loop2DAnimations);
+      if (animState.playing) {
+        animState.phaseTime += 0.032;
       }
-      v.root.rotation.y = v.rotY;
-      v.root.rotation.x = v.rotX * 0.3;
+      const s = (Math.sin(animState.phaseTime) + 1) * 0.5;
 
-      updateViewerMotion(v, t);
-      v.renderer.render(v.scene, v.camera);
+      if (currentTab === 'exercises') {
+        renderExercise2D('canvas-catalog-2d', 'cap-catalog-phase', animState.catalogExId, s);
+      } else if (currentTab === 'workout') {
+        renderExercise2D('canvas-workout-2d', 'cap-workout-phase', animState.workoutExId, s);
+      }
     }
 
     updateClockUI();

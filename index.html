@@ -37,7 +37,6 @@
       padding: 12px 12px 56px;
     }
 
-    /* Тост-повідомлення */
     .toast {
       position: fixed;
       left: 12px;
@@ -62,7 +61,6 @@
       transform: translateY(0);
     }
 
-    /* Екрани */
     #onboarding-screen {
       display: none;
       min-height: calc(100vh - 68px);
@@ -165,13 +163,63 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    button.btn-sm.solid {
-      background: var(--red);
-    }
 
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
     .row-3 { display: flex; gap: 6px; }
+
+    /* Окремі кнопки груп м'язів («Що качати») */
+    .muscle-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .mg-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--red);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .mg-btn.active {
+      background: var(--red);
+      color: var(--text);
+    }
+
+    .mg-detail-box {
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+    .mg-ex-btn {
+      width: 100%;
+      margin-top: 7px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--red);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+    }
+    .mg-ex-btn:hover, .mg-ex-btn.selected {
+      border-color: var(--yellow);
+      background: var(--yellow-soft);
+    }
 
     /* 3D переглядач */
     .viewer-3d {
@@ -217,7 +265,6 @@
       cursor: pointer;
     }
 
-    /* Опис вправи */
     .info-box {
       margin-top: 10px;
       border: 1px solid var(--red);
@@ -454,7 +501,18 @@
     <!-- 1. ВКЛАДКА «ВПРАВИ» -->
     <section id="tab-exercises" class="section">
       <div class="card">
-        <h3>3D-довідник вправ</h3>
+        <h3>Що качати — вибір групи м'язів</h3>
+        <p class="sub-text">Натисни на групу м'язів, щоб переглянути її склад і список усіх вправ.</p>
+
+        <!-- Окремі кнопки 1–8 -->
+        <div class="muscle-groups-grid" id="muscle-group-buttons"></div>
+
+        <!-- Розписана група м'язів та вправи -->
+        <div class="mg-detail-box" id="muscle-group-detail"></div>
+      </div>
+
+      <div class="card">
+        <h3>3D-переглядач вправи</h3>
         <select id="ex-catalog-select" onchange="onCatalogExerciseChange()"></select>
 
         <div class="viewer-3d" id="wrap-catalog-3d">
@@ -496,8 +554,8 @@
             <rect id="sil-arms-r" x="88" y="61" width="10" height="44" rx="5" fill="#ffd600"/>
             <rect id="sil-legs-l" x="42" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
             <rect id="sil-legs-r" x="63" y="111" width="15" height="50" rx="6" fill="#ffd600"/>
-            <rect x="44" y="164" width="11" height="42" rx="5" fill="#222" stroke="#777" stroke-width="1"/>
-            <rect x="65" y="164" width="11" height="42" rx="5" fill="#222" stroke="#777" stroke-width="1"/>
+            <rect id="sil-calves-l" x="44" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
+            <rect id="sil-calves-r" x="65" y="164" width="11" height="42" rx="5" fill="#ffd600"/>
           </svg>
 
           <div id="muscle-progress-list"></div>
@@ -660,67 +718,280 @@
     // ВСТАВ СЮДИ СВІЙ GEMINI API KEY:
     const GEMINI_API_KEY = 'ВСТАВ_СВІЙ_GEMINI_API_KEY';
 
+    // 8 груп м'язів («Що качати»)
+    const MUSCLE_GROUPS = [
+      {
+        id: "chest",
+        num: "1",
+        title: "Груди",
+        muscles: "Великий і малий грудні м’язи.",
+        exercises: ["bench", "inc_bench", "chest_fly"]
+      },
+      {
+        id: "back",
+        num: "2",
+        title: "Спина",
+        muscles: "Найширші м’язи, трапеції, ромбоподібні м’язи.",
+        exercises: ["lat", "row_machine", "shrugs"]
+      },
+      {
+        id: "shoulders",
+        num: "3",
+        title: "Плечі",
+        muscles: "Передня, середня та задня дельти.",
+        exercises: ["press", "lat_raise", "rear_delt"]
+      },
+      {
+        id: "arms",
+        num: "4",
+        title: "Руки",
+        muscles: "Біцепс, трицепс, передпліччя.",
+        exercises: ["curl", "tricep_push", "forearm_curl"]
+      },
+      {
+        id: "legs",
+        num: "5",
+        title: "Ноги",
+        muscles: "Квадрицепси, біцепс стегна, привідні м’язи.",
+        exercises: ["squat", "leg_curl", "adductor"]
+      },
+      {
+        id: "glutes",
+        num: "6",
+        title: "Сідниці",
+        muscles: "Великий, середній та малий сідничні м’язи.",
+        exercises: ["hip_thrust", "glute_kickback", "abductor"]
+      },
+      {
+        id: "core",
+        num: "7",
+        title: "Прес",
+        muscles: "Прямий, косі та поперечний м’язи живота.",
+        exercises: ["plank", "crunch", "side_bend"]
+      },
+      {
+        id: "calves",
+        num: "8",
+        title: "Ікри",
+        muscles: "Литковий і камбалоподібний м’язи.",
+        exercises: ["calf_stand", "calf_seated"]
+      }
+    ];
+
     const EXERCISES = {
       bench: {
-        name: "Жим штанги лежачи на лаві",
+        name: "Жим штанги лежачи на горизонтальній лаві",
         muscleGroup: "chest",
-        muscleLabel: "Грудні м'язи",
-        trains: "Качає: великі грудні м'язи, передні дельти, трицепси.",
-        purpose: "Для чого: розвиває силу та об'єм грудей і жимову потужність.",
+        muscleLabel: "Груди (великий і малий грудні м’язи)",
+        trains: "Качає: великий і малий грудні м’язи, передні дельти, трицепси.",
+        purpose: "Для чого: базова вправа для сили та об'єму верхньої частини грудей.",
         equipment: "bench",
         motion: "bench_press"
+      },
+      inc_bench: {
+        name: "Жим на похилій лаві (верх грудей)",
+        muscleGroup: "chest",
+        muscleLabel: "Груди (великий і малий грудні м’язи)",
+        trains: "Качає: верхню частину великого грудного м’яза, малий грудний м’яз, передню дельту.",
+        purpose: "Для чого: формує наповнений верх грудей та вирівнює пропорції.",
+        equipment: "bench",
+        motion: "bench_press"
+      },
+      chest_fly: {
+        name: "Зведення рук у тренажері «Метелик»",
+        muscleGroup: "chest",
+        muscleLabel: "Груди (великий і малий грудні м’язи)",
+        trains: "Качає: внутрішню та центральну частину грудних м’язів.",
+        purpose: "Для чого: ізольовано навантажує груди без зайвого навантаження на трицепс.",
+        equipment: "seat",
+        motion: "shoulder_press"
+      },
+      lat: {
+        name: "Тяга верхнього блоку до грудей",
+        muscleGroup: "back",
+        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
+        trains: "Качає: найширші м’язи спини, ромбоподібні м’язи, середню частину трапецій.",
+        purpose: "Для чого: розширює спину та покращує поставу.",
+        equipment: "lat_machine",
+        motion: "lat_pull"
+      },
+      row_machine: {
+        name: "Горизонтальна тяга блоку до пояса",
+        muscleGroup: "back",
+        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
+        trains: "Качає: ромбоподібні м’язи, середні трапеції та найширші м’язи спини.",
+        purpose: "Для чого: додає спині товщини та стабілізує лопатки.",
+        equipment: "lat_machine",
+        motion: "lat_pull"
+      },
+      shrugs: {
+        name: "Шраги зі штангою або гантелями",
+        muscleGroup: "back",
+        muscleLabel: "Спина (найширші, трапеції, ромбоподібні)",
+        trains: "Качає: верхню частину трапецієподібних м’язів та м’яз-підіймач лопатки.",
+        purpose: "Для чого: зміцнює верх спини та ділянку між шиєю й плечима.",
+        equipment: "rack",
+        motion: "shoulder_press"
+      },
+      press: {
+        name: "Жим штанги/гантелей над головою",
+        muscleGroup: "shoulders",
+        muscleLabel: "Плечі (передня, середня та задня дельти)",
+        trains: "Качає: передню та середню дельти, частково задню дельту і трицепс.",
+        purpose: "Для чого: розвиває силу плечового пояса та стабільність у жимах.",
+        equipment: "seat",
+        motion: "shoulder_press"
+      },
+      lat_raise: {
+        name: "Махи гантелями в сторони",
+        muscleGroup: "shoulders",
+        muscleLabel: "Плечі (передня, середня та задня дельти)",
+        trains: "Качає: середню дельту плеча.",
+        purpose: "Для чого: візуально розширює лінію плечей.",
+        equipment: "seat",
+        motion: "bicep_curl"
+      },
+      rear_delt: {
+        name: "Розведення в тренажері зворотним хватом",
+        muscleGroup: "shoulders",
+        muscleLabel: "Плечі (передня, середня та задня дельти)",
+        trains: "Качає: задню дельту плеча та ромбоподібні м’язи.",
+        purpose: "Для чого: балансує плечовий суглоб і вирівнює поставу.",
+        equipment: "seat",
+        motion: "bicep_curl"
+      },
+      curl: {
+        name: "Згинання рук зі штангою / гантелями на біцепс",
+        muscleGroup: "arms",
+        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
+        trains: "Качає: біцепс плеча та м'язи передпліччя.",
+        purpose: "Для чого: збільшує об'єм та силу передньої поверхні рук.",
+        equipment: "seat",
+        motion: "bicep_curl"
+      },
+      tricep_push: {
+        name: "Розгинання рук на верхньому блоці (трицепс)",
+        muscleGroup: "arms",
+        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
+        trains: "Качає: трицепс плеча (усі три головки).",
+        purpose: "Для чого: формує задню частину руки та підсилює жими.",
+        equipment: "lat_machine",
+        motion: "lat_pull"
+      },
+      forearm_curl: {
+        name: "Згинання кистей з гантелями / штангою",
+        muscleGroup: "arms",
+        muscleLabel: "Руки (біцепс, трицепс, передпліччя)",
+        trains: "Качає: згиначі та розгиначі передпліччя.",
+        purpose: "Для чого: зміцнює хват і кистьові суглоби.",
+        equipment: "seat",
+        motion: "bicep_curl"
       },
       squat: {
         name: "Присідання зі штангою на стійці",
         muscleGroup: "legs",
-        muscleLabel: "Ноги та сідниці",
-        trains: "Качає: квадрицепси, сідничні м'язи, м'язи кору.",
-        purpose: "Для чого: формує силу ніг, стабільність корпусу та загальну витривалість.",
+        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
+        trains: "Качає: квадрицепси, біцепс стегна та привідні м’язи стегна.",
+        purpose: "Для чого: базова вправа для сили та маси ніг.",
         equipment: "rack",
         motion: "squat"
       },
-      lat: {
-        name: "Тяга верхнього блоку на тренажері",
-        muscleGroup: "back",
-        muscleLabel: "Найширші м'язи спини",
-        trains: "Качає: найширші м'язи спини, ромбоподібні м'язи, біцепс.",
-        purpose: "Для чого: розширює спину та допомагає тримати правильну поставу.",
-        equipment: "lat_machine",
-        motion: "lat_pull"
+      leg_curl: {
+        name: "Згинання ніг лежачи / сидячи в тренажері",
+        muscleGroup: "legs",
+        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
+        trains: "Качає: задню поверхню стегна (біцепс стегна).",
+        purpose: "Для чого: зміцнює задню лінію ніг і захищає коліна.",
+        equipment: "bench",
+        motion: "squat"
       },
-      press: {
-        name: "Жим на плечі в тренажері",
-        muscleGroup: "shoulders",
-        muscleLabel: "Плечі (дельти)",
-        trains: "Качає: дельтоподібні м'язи плечей та трицепс.",
-        purpose: "Для чого: зміцнює плечовий пояс та додає об'єму плечам.",
+      adductor: {
+        name: "Зведення ніг у тренажері",
+        muscleGroup: "legs",
+        muscleLabel: "Ноги (квадрицепси, біцепс стегна, привідні)",
+        trains: "Качає: привідні м’язи внутрішньої поверхні стегна.",
+        purpose: "Для чого: стабілізує таз і опрацьовує внутрішню частину стегон.",
         equipment: "seat",
-        motion: "shoulder_press"
+        motion: "squat"
       },
-      curl: {
-        name: "Згинання рук на біцепс",
-        muscleGroup: "arms",
-        muscleLabel: "Біцепс та руки",
-        trains: "Качає: біцепс плеча та м'язи передпліччя.",
-        purpose: "Для чого: прицільно опрацьовує передню частину рук і хват.",
+      hip_thrust: {
+        name: "Сідничний місток / жим стегон",
+        muscleGroup: "glutes",
+        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
+        trains: "Качає: великий, середній і малий сідничні м’язи.",
+        purpose: "Для чого: ключова вправа для розвитку сили та форми сідниць.",
+        equipment: "bench",
+        motion: "bench_press"
+      },
+      glute_kickback: {
+        name: "Відведення ноги назад у кросовері / тренажері",
+        muscleGroup: "glutes",
+        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
+        trains: "Качає: великий та малий сідничні м’язи.",
+        purpose: "Для чого: прицільно навантажує сідниці з мінімальним тиском на поперек.",
         equipment: "seat",
-        motion: "bicep_curl"
+        motion: "squat"
+      },
+      abductor: {
+        name: "Відведення ніг у сторони в тренажері",
+        muscleGroup: "glutes",
+        muscleLabel: "Сідниці (великий, середній та малий сідничні)",
+        trains: "Качає: середній та малий сідничні м’язи.",
+        purpose: "Для чого: зміцнює бічну частину сідниць та стабільність таза.",
+        equipment: "seat",
+        motion: "squat"
       },
       plank: {
         name: "Планка на опорі",
         muscleGroup: "core",
-        muscleLabel: "Прес та кор",
-        trains: "Качає: прямий та поперечний м'язи живота, м'язи кору.",
-        purpose: "Для чого: стабілізує корпус і захищає поперек у базових вправах.",
+        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
+        trains: "Качає: поперечний, прямий і косі м’язи живота.",
+        purpose: "Для чого: зміцнює м’язи кору та стабілізує корпус.",
         equipment: "mat",
         motion: "plank"
+      },
+      crunch: {
+        name: "Скручування на прес",
+        muscleGroup: "core",
+        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
+        trains: "Качає: прямий м’яз живота.",
+        purpose: "Для чого: формує рельєф передньої стінки живота.",
+        equipment: "mat",
+        motion: "plank"
+      },
+      side_bend: {
+        name: "Бічні нахили / робота на косі м’язи",
+        muscleGroup: "core",
+        muscleLabel: "Прес (прямий, косі та поперечний м’язи живота)",
+        trains: "Качає: зовнішні та внутрішні косі м’язи живота.",
+        purpose: "Для чого: тренує бічну стабілізацію корпусу та повороти тулуба.",
+        equipment: "mat",
+        motion: "plank"
+      },
+      calf_stand: {
+        name: "Підйом на носки стоячи",
+        muscleGroup: "calves",
+        muscleLabel: "Ікри (литковий і камбалоподібний м’язи)",
+        trains: "Качає: литковий м’яз та частково камбалоподібний м’яз.",
+        purpose: "Для чого: розвиває силу гомілки, стрибучість та об'єм ікр.",
+        equipment: "rack",
+        motion: "shoulder_press"
+      },
+      calf_seated: {
+        name: "Підйом на носки сидячи в тренажері",
+        muscleGroup: "calves",
+        muscleLabel: "Ікри (литковий і камбалоподібний м’язи)",
+        trains: "Качає: камбалоподібний м’яз та литковий м’яз.",
+        purpose: "Для чого: прицільно пропрацьовує глибокий шар м’язів гомілки.",
+        equipment: "seat",
+        motion: "shoulder_press"
       }
     };
 
     const STORAGE_KEYS = {
-      profile: 'gym_app_profile_v6',
-      logs: 'gym_app_logs_v6',
-      plan: 'gym_app_plan_v6'
+      profile: 'gym_app_profile_v7',
+      logs: 'gym_app_logs_v7',
+      plan: 'gym_app_plan_v7'
     };
 
     let profile = safeLoadJSON(STORAGE_KEYS.profile, null);
@@ -735,11 +1006,13 @@
         { uid: 104, id: "press", sets: 3, reps: "12" }
       ],
       "День 3": [
-        { uid: 105, id: "curl", sets: 3, reps: "12" },
+        { uid: 105, id: "hip_thrust", sets: 3, reps: "12" },
         { uid: 106, id: "plank", sets: 3, reps: "45 сек" }
       ],
       "День 4": []
     });
+
+    let selectedMuscleGroupId = "chest";
 
     function safeLoadJSON(key, fallback) {
       try {
@@ -779,6 +1052,8 @@
         document.getElementById('onboarding-screen').classList.remove('active');
         document.getElementById('main-app').classList.add('active');
         syncCabinet();
+        renderMuscleGroupButtons();
+        renderSelectedMuscleGroup();
         initSelects();
         renderWorkoutLogs();
         renderAchievements();
@@ -865,6 +1140,8 @@
       if (btn) btn.classList.add('active');
 
       if (tab === 'exercises') {
+        renderMuscleGroupButtons();
+        renderSelectedMuscleGroup();
         onCatalogExerciseChange();
         resizeViewer('catalog');
       } else if (tab === 'workout') {
@@ -874,6 +1151,62 @@
       } else if (tab === 'plan') {
         renderPlanList();
       }
+    }
+
+    // === КНОПКИ «ЩО КАЧАТИ» (1–8) ===
+    function renderMuscleGroupButtons() {
+      const wrap = document.getElementById('muscle-group-buttons');
+      if (!wrap) return;
+      wrap.innerHTML = MUSCLE_GROUPS.map(mg => `
+        <button class="mg-btn ${mg.id === selectedMuscleGroupId ? 'active' : ''}" onclick="selectMuscleGroup('${mg.id}')">
+          ${mg.num}. ${mg.title}
+        </button>
+      `).join('');
+    }
+
+    function selectMuscleGroup(groupId) {
+      selectedMuscleGroupId = groupId;
+      renderMuscleGroupButtons();
+      renderSelectedMuscleGroup();
+      const mg = MUSCLE_GROUPS.find(g => g.id === groupId);
+      if (mg && mg.exercises && mg.exercises.length > 0) {
+        document.getElementById('ex-catalog-select').value = mg.exercises[0];
+        onCatalogExerciseChange();
+      }
+    }
+
+    function renderSelectedMuscleGroup() {
+      const box = document.getElementById('muscle-group-detail');
+      const mg = MUSCLE_GROUPS.find(g => g.id === selectedMuscleGroupId) || MUSCLE_GROUPS[0];
+      const activeExId = document.getElementById('ex-catalog-select') ? document.getElementById('ex-catalog-select').value : '';
+
+      const exButtonsHtml = mg.exercises.map(exId => {
+        const ex = EXERCISES[exId];
+        if (!ex) return '';
+        const isSel = exId === activeExId;
+        return `
+          <button class="mg-ex-btn ${isSel ? 'selected' : ''}" onclick="pickExerciseFromGroup('${exId}')">
+            <span>${ex.name}</span>
+            <span style="color:var(--yellow); font-weight:700;">3D ▶</span>
+          </button>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="yellow-pill">${mg.num}. ${mg.title}</div>
+        <div class="desc-text"><b>М'язи групи:</b> ${mg.muscles}</div>
+        <div class="sub-text" style="margin-bottom:8px;"><b>Вправи, що качають цю групу:</b></div>
+        ${exButtonsHtml}
+      `;
+    }
+
+    function pickExerciseFromGroup(exId) {
+      const sel = document.getElementById('ex-catalog-select');
+      if (sel) {
+        sel.value = exId;
+        onCatalogExerciseChange();
+      }
+      renderSelectedMuscleGroup();
     }
 
     // === СЕЛЕКТИ ТА ОПИС ===
@@ -890,6 +1223,11 @@
     function onCatalogExerciseChange() {
       const id = document.getElementById('ex-catalog-select').value;
       const ex = EXERCISES[id];
+      if (!ex) return;
+      selectedMuscleGroupId = ex.muscleGroup;
+      renderMuscleGroupButtons();
+      renderSelectedMuscleGroup();
+
       document.getElementById('catalog-info').innerHTML = `
         <div class="yellow-pill">🟡 Жовтим підсвічено: ${ex.muscleLabel}</div>
         <p class="desc-text"><b>${ex.trains}</b></p>
@@ -933,7 +1271,7 @@
     function onWorkoutExerciseChange() {
       const sel = document.getElementById('workout-ex-select');
       const id = sel.value;
-      const ex = EXERCISES[id];
+      const ex = EXERCISES[id] || EXERCISES.bench;
       const opt = sel.options[sel.selectedIndex];
       const targetSets = Number(opt && opt.dataset.sets ? opt.dataset.sets : 3);
       const targetReps = opt && opt.dataset.reps ? opt.dataset.reps : '10-12';
@@ -965,7 +1303,7 @@
         return;
       }
 
-      const ex = EXERCISES[id];
+      const ex = EXERCISES[id] || EXERCISES.bench;
       logs.unshift({
         uid: Date.now(),
         id,
@@ -1023,12 +1361,14 @@
 
     function renderAchievements() {
       const groups = [
-        { key: 'chest', label: 'Груди', parts: ['sil-chest-l', 'sil-chest-r'] },
-        { key: 'back', label: 'Спина', parts: ['sil-back'] },
-        { key: 'legs', label: 'Ноги', parts: ['sil-legs-l', 'sil-legs-r'] },
-        { key: 'shoulders', label: 'Плечі', parts: ['sil-shoulders-l', 'sil-shoulders-r'] },
-        { key: 'arms', label: 'Руки', parts: ['sil-arms-l', 'sil-arms-r'] },
-        { key: 'core', label: 'Прес/Кор', parts: ['sil-core'] }
+        { key: 'chest', label: '1. Груди', parts: ['sil-chest-l', 'sil-chest-r'] },
+        { key: 'back', label: '2. Спина', parts: ['sil-back'] },
+        { key: 'shoulders', label: '3. Плечі', parts: ['sil-shoulders-l', 'sil-shoulders-r'] },
+        { key: 'arms', label: '4. Руки', parts: ['sil-arms-l', 'sil-arms-r'] },
+        { key: 'legs', label: '5. Ноги', parts: ['sil-legs-l', 'sil-legs-r'] },
+        { key: 'glutes', label: '6. Сідниці', parts: ['sil-legs-l', 'sil-legs-r'] },
+        { key: 'core', label: '7. Прес', parts: ['sil-core'] },
+        { key: 'calves', label: '8. Ікри', parts: ['sil-calves-l', 'sil-calves-r'] }
       ];
 
       const listHtml = groups.map(g => {
@@ -1190,7 +1530,7 @@
       showToast(`Додано у «${key}»`);
     }
 
-    // === НЕЗАЛЕЖНІ 3D-ПЕРЕГЛЯДАЧІ (КАТАЛОГ + ТРЕНУВАННЯ) ===
+    // === НЕЗАЛЕЖНІ 3D-ПЕРЕГЛЯДАЧІ ===
     const viewers = {};
     let autoRotate = true;
     let dragState = { active: false, key: null, x: 0, y: 0 };
@@ -1267,7 +1607,7 @@
         viewer.root.remove(child);
       }
 
-      const ex = EXERCISES[id];
+      const ex = EXERCISES[id] || EXERCISES.bench;
       viewer.motion = ex.motion;
 
       const athlete = new THREE.Group();
@@ -1315,11 +1655,17 @@
       armR.position.set(0.36, 1.16, 0.08);
       athlete.add(armL, armR);
 
-      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.85, 14), zoneMat('legs'));
-      legL.position.set(-0.16, 0.45, 0);
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.075, 0.55, 14), zoneMat('legs'));
+      legL.position.set(-0.16, 0.62, 0);
       const legR = legL.clone();
-      legR.position.set(0.16, 0.45, 0);
+      legR.position.set(0.16, 0.62, 0);
       athlete.add(legL, legR);
+
+      const calfL = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.34, 12), zoneMat('calves'));
+      calfL.position.set(-0.16, 0.18, 0);
+      const calfR = calfL.clone();
+      calfR.position.set(0.16, 0.18, 0);
+      athlete.add(calfL, calfR);
 
       if (ex.equipment === 'bench') {
         const pad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 1.6), darkMat);
